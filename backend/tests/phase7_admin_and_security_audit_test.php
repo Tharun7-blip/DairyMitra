@@ -181,7 +181,7 @@ try {
     $demoToken = (string) ($demoLogin['json']['data']['token'] ?? '');
     $demoHdr = ["Authorization: Bearer {$demoToken}"];
 
-    $adminLogin = p7_http('POST', "{$apiBase}/auth/login", ['mobile' => $adminMobile, 'password' => $adminPass]);
+    $adminLogin = p7_http('POST', "{$apiBase}/admin/login", ['identifier' => $adminMobile, 'password' => $adminPass]);
     $adminToken = (string) ($adminLogin['json']['data']['token'] ?? '');
     $adminHdr = ["Authorization: Bearer {$adminToken}"];
 

@@ -15,7 +15,9 @@ $testFiles = [
     'phase5_website_api_integration_test.php',
     'phase6_mobile_contract_test.php',
     'phase7_admin_and_security_audit_test.php',
-    'phase8_e2e_browser_and_qa_test.php'
+    'phase8_e2e_browser_and_qa_test.php',
+    'portal_separation_9_cases_test.php',
+    'phase9_final_verification_test.php'
 ];
 
 $dir = __DIR__;

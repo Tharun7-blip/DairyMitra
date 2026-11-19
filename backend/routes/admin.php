@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 use DairyMitra\Controllers\AdminController;
 use DairyMitra\Controllers\AdminDemoController;
+use DairyMitra\Controllers\AuthController;
 use DairyMitra\Controllers\ManualPaymentController;
 use DairyMitra\Core\Router;
 use DairyMitra\Middleware\AdminDemoReadOnlyMiddleware;
@@ -18,7 +19,8 @@ use DairyMitra\Middleware\AuthMiddleware;
  * - `/api/v1/admin/demo/*` serves strictly isolated fictional platform data and blocks all non-GET mutations.
  */
 return static function (Router $router): void {
-    // Public rate-limited Admin Demo login endpoint
+    // Public rate-limited Administrator login & demo endpoints
+    $router->post('/admin/login', [AuthController::class, 'adminLogin']);
     $router->post('/admin/demo-login', [AdminDemoController::class, 'demoLogin']);
 
     // Dedicated Read-Only Admin Demo APIs (isolated fictional sample dataset only)

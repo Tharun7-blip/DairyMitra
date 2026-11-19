@@ -30,53 +30,95 @@ class User
         );
     }
 
-    public function findByMobile(string $mobile): ?array
+    public function findByMobile(string $mobile, ?string $role = null): ?array
     {
-        return $this->db->fetch(
-            'SELECT u.*, f.id AS farmer_id, f.farmer_code
+        $sql = 'SELECT u.*, f.id AS farmer_id, f.farmer_code
              FROM users u
              LEFT JOIN farmers f ON f.user_id = u.id
-             WHERE u.mobile = :mobile
-             LIMIT 1',
-            ['mobile' => $mobile]
-        );
+             WHERE u.mobile = :mobile';
+        $params = ['mobile' => $mobile];
+        if ($role !== null) {
+            $sql .= ' AND u.role = :role';
+            $params['role'] = $role;
+        }
+        $sql .= ' LIMIT 1';
+        return $this->db->fetch($sql, $params);
     }
 
-    public function findByEmail(string $email): ?array
+    public function findByEmail(string $email, ?string $role = null): ?array
     {
-        return $this->db->fetch(
-            'SELECT u.*, f.id AS farmer_id, f.farmer_code
+        $sql = 'SELECT u.*, f.id AS farmer_id, f.farmer_code
              FROM users u
              LEFT JOIN farmers f ON f.user_id = u.id
-             WHERE LOWER(u.email) = LOWER(:email)
-             LIMIT 1',
-            ['email' => strtolower(trim($email))]
-        );
+             WHERE LOWER(u.email) = LOWER(:email)';
+        $params = ['email' => strtolower(trim($email))];
+        if ($role !== null) {
+            $sql .= ' AND u.role = :role';
+            $params['role'] = $role;
+        }
+        $sql .= ' LIMIT 1';
+        return $this->db->fetch($sql, $params);
     }
 
-    public function emailExistsExcludingUser(string $email, ?int $excludeUserId = null): bool
+    /**
+     * Finds a user by mobile number or email address, strictly scoped by role if specified.
+     */
+    public function findByIdentifier(string $identifier, ?string $role = null): ?array
+    {
+        $clean = trim($identifier);
+        if (str_contains($clean, '@')) {
+            return $this->findByEmail($clean, $role);
+        }
+        $normalizedMobile = normalize_indian_mobile($clean);
+        if ($normalizedMobile !== null) {
+            return $this->findByMobile($normalizedMobile, $role);
+        }
+
+        $sql = 'SELECT u.*, f.id AS farmer_id, f.farmer_code
+             FROM users u
+             LEFT JOIN farmers f ON f.user_id = u.id
+             WHERE (u.mobile = :ident_m OR LOWER(u.email) = LOWER(:ident_e))';
+        $params = ['ident_m' => $clean, 'ident_e' => $clean];
+        if ($role !== null) {
+            $sql .= ' AND u.role = :role';
+            $params['role'] = $role;
+        }
+        $sql .= ' LIMIT 1';
+        return $this->db->fetch($sql, $params);
+    }
+
+    public function emailExistsExcludingUser(string $email, ?int $excludeUserId = null, ?string $role = null): bool
     {
         $normalized = strtolower(trim($email));
+        $sql = 'SELECT id FROM users WHERE LOWER(email) = :email';
+        $params = ['email' => $normalized];
         if ($excludeUserId !== null) {
-            $row = $this->db->fetch(
-                'SELECT id FROM users WHERE LOWER(email) = :email AND id != :exclude_id LIMIT 1',
-                ['email' => $normalized, 'exclude_id' => $excludeUserId]
-            );
-        } else {
-            $row = $this->db->fetch(
-                'SELECT id FROM users WHERE LOWER(email) = :email LIMIT 1',
-                ['email' => $normalized]
-            );
+            $sql .= ' AND id != :exclude_id';
+            $params['exclude_id'] = $excludeUserId;
         }
+        if ($role !== null) {
+            $sql .= ' AND role = :role';
+            $params['role'] = $role;
+        }
+        $sql .= ' LIMIT 1';
+        $row = $this->db->fetch($sql, $params);
         return $row !== null;
     }
 
-    public function mobileExists(string $mobile): bool
+    public function mobileExists(string $mobile, ?string $role = null, ?int $excludeUserId = null): bool
     {
-        $row = $this->db->fetch(
-            'SELECT id FROM users WHERE mobile = :mobile LIMIT 1',
-            ['mobile' => $mobile]
-        );
+        $sql = 'SELECT id FROM users WHERE mobile = :mobile';
+        $params = ['mobile' => $mobile];
+        if ($excludeUserId !== null) {
+            $sql .= ' AND id != :exclude_id';
+            $params['exclude_id'] = $excludeUserId;
+        }
+        if ($role !== null) {
+            $sql .= ' AND role = :role';
+            $params['role'] = $role;
+        }
+        $sql .= ' LIMIT 1';
+        $row = $this->db->fetch($sql, $params);
         return $row !== null;
     }
 

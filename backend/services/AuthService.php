@@ -82,11 +82,11 @@ class AuthService
         }
 
         $dupErrors = [];
-        if ($this->userModel->mobileExists($mobile)) {
-            $dupErrors['mobile'] = 'This mobile number is already registered.';
+        if ($this->userModel->mobileExists($mobile, 'farmer')) {
+            $dupErrors['mobile'] = 'This mobile number is already registered for a farmer account.';
         }
-        if ($this->userModel->emailExistsExcludingUser($email)) {
-            $dupErrors['email'] = 'This email address is already registered.';
+        if ($this->userModel->emailExistsExcludingUser($email, null, 'farmer')) {
+            $dupErrors['email'] = 'This email address is already registered for a farmer account.';
         }
         if (!empty($dupErrors)) {
             record_rate_limit_attempt($rateKey, $maxAttempts, $windowSeconds);
@@ -678,24 +678,29 @@ class AuthService
     }
 
     /**
-     * Authenticates a user using mobile number and password.
+     * Authenticates a user using phone or email and password, strictly enforcing portal role separation.
+     * When portal is 'admin', checks ONLY admin accounts. Never falls back to farmer.
+     * When portal is 'farmer', checks ONLY farmer accounts. Never falls back to admin.
      *
      * @return array{success: bool, status: int, message: string, data?: array, errors?: array}
      */
     public function login(
-        string $rawMobile,
+        string $rawIdentifier,
         string $password,
-        string $clientType,
-        ?string $deviceName,
-        string $ipAddress,
-        string $userAgent
+        string $clientType = 'web',
+        ?string $deviceName = null,
+        string $ipAddress = '127.0.0.1',
+        string $userAgent = '',
+        string $portalRole = 'farmer'
     ): array {
-        $mobile = normalize_indian_mobile($rawMobile);
+        $portal = strtolower(trim($portalRole)) === 'admin' ? 'admin' : 'farmer';
+        $identifier = trim($rawIdentifier);
+
         $maxAttempts = (int) $this->securityConfig['rate_limit_max_attempts'];
         $windowSeconds = (int) $this->securityConfig['rate_limit_window_seconds'];
 
-        $ipKey = 'auth_login:ip:' . sha1($ipAddress);
-        $mobileKey = $mobile !== null ? 'auth_login:mobile:' . sha1($mobile) : null;
+        $ipKey = 'auth_login:ip:' . sha1($ipAddress . ':' . $portal);
+        $identKey = $identifier !== '' ? 'auth_login:ident:' . sha1($portal . ':' . strtolower($identifier)) : null;
 
         $ipLimit = check_rate_limit($ipKey, $maxAttempts * 3, $windowSeconds);
         if (!$ipLimit['allowed']) {
@@ -707,38 +712,39 @@ class AuthService
             ];
         }
 
-        if ($mobileKey !== null) {
-            $mobileLimit = check_rate_limit($mobileKey, $maxAttempts, $windowSeconds);
-            if (!$mobileLimit['allowed']) {
+        if ($identKey !== null) {
+            $identLimit = check_rate_limit($identKey, $maxAttempts, $windowSeconds);
+            if (!$identLimit['allowed']) {
                 return [
                     'success' => false,
                     'status' => 429,
                     'message' => 'Too many failed login attempts for this account. Please try again later.',
-                    'errors' => ['retry_after' => $mobileLimit['retry_after']],
+                    'errors' => ['retry_after' => $identLimit['retry_after']],
                 ];
             }
         }
 
-        if ($mobile === null) {
+        if ($identifier === '' || $password === '') {
             record_rate_limit_attempt($ipKey, $maxAttempts * 3, $windowSeconds);
             return [
                 'success' => false,
                 'status' => 401,
-                'message' => 'Invalid mobile number or password.',
+                'message' => 'Invalid mobile number/email or password.',
             ];
         }
 
-        $user = $this->userModel->findByMobile($mobile);
+        // Strictly query ONLY by the target portal role. Zero fallback to other roles!
+        $user = $this->userModel->findByIdentifier($identifier, $portal);
 
         if (!$user || !empty($user['is_demo']) || !Auth::verifyPassword($password, (string) $user['password_hash'])) {
             record_rate_limit_attempt($ipKey, $maxAttempts * 3, $windowSeconds);
-            if ($mobileKey !== null) {
-                record_rate_limit_attempt($mobileKey, $maxAttempts, $windowSeconds);
+            if ($identKey !== null) {
+                record_rate_limit_attempt($identKey, $maxAttempts, $windowSeconds);
             }
             return [
                 'success' => false,
                 'status' => 401,
-                'message' => 'Invalid mobile number or password.',
+                'message' => 'Invalid mobile number/email or password.',
             ];
         }
 
@@ -790,14 +796,14 @@ class AuthService
 
         $this->userModel->updateLastLogin((int) $user['id']);
         clear_rate_limit($ipKey);
-        if ($mobileKey !== null) {
-            clear_rate_limit($mobileKey);
+        if ($identKey !== null) {
+            clear_rate_limit($identKey);
         }
 
         $freshUser = $this->userModel->findById((int) $user['id']);
-        $subscription = $this->getActiveSubscriptionSummary(
-            isset($freshUser['farmer_id']) && $freshUser['farmer_id'] !== null ? (int) $freshUser['farmer_id'] : null
-        );
+        $subscription = ($portal === 'farmer' && isset($freshUser['farmer_id']) && $freshUser['farmer_id'] !== null)
+            ? $this->getActiveSubscriptionSummary((int) $freshUser['farmer_id'])
+            : ['plan_code' => 'none', 'plan_name' => 'N/A', 'is_premium' => false, 'status' => 'none'];
 
         return [
             'success' => true,
@@ -807,6 +813,7 @@ class AuthService
                 'token' => $tokenData['token'],
                 'token_type' => $tokenData['token_type'],
                 'expires_at' => $tokenData['expires_at'],
+                'portal' => $portal,
                 'user' => User::sanitizeForApi($freshUser ?? $user),
                 'subscription' => $subscription,
             ],

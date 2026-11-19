@@ -235,7 +235,7 @@ try {
     dd_assert('Expired Admin Demo token rejected with 401', $expCheck['status'] === 401);
 
     // 8. Independent Admin Demo & Farmer Demo Toggles (Real Admin + Real Farmer Logins Stay Working!)
-    $rRealAdminLogin = dd_http('POST', "{$apiBase}/auth/login", ['mobile' => $realAdminMobile, 'password' => $realAdminPass]);
+    $rRealAdminLogin = dd_http('POST', "{$apiBase}/admin/login", ['identifier' => $realAdminMobile, 'password' => $realAdminPass]);
     $realAdminHdr = ['Authorization: Bearer ' . ($rRealAdminLogin['json']['data']['token'] ?? '')];
 
     // Disable ONLY Admin Demo

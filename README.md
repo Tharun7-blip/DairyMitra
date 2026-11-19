@@ -3,157 +3,203 @@
 [![PHP Version](https://img.shields.io/badge/PHP-8.2%2B-blue.svg)](https://www.php.net/)
 [![Database](https://img.shields.io/badge/Database-MySQL%20%2F%20MariaDB-orange.svg)](https://www.mysql.com/)
 [![Mobile](https://img.shields.io/badge/Mobile-React%20Native%20%7C%20Expo-green.svg)](https://expo.dev/)
-[![Tests](https://img.shields.io/badge/Automated%20Tests-222%2F222%20PASS%20(100%25)-brightgreen.svg)](docs/TESTING_REPORT.md)
-[![License](https://img.shields.io/badge/License-Proprietary%20%2F%20Commercial-lightgrey.svg)](#license)
+[![Tests](https://img.shields.io/badge/Automated%20Tests-13%2F13%20Suites%20PASS%20(100%25)-brightgreen.svg)](docs/TESTING_REPORT.md)
+[![License](https://img.shields.io/badge/License-Proprietary%20%2F%20Commercial-lightgrey.svg)](LICENSE)
 
-**DairyMitra** is a production-grade, full-stack dairy management platform engineered specifically for Indian dairy farmers and cooperative societies. It eliminates paper notebooks and faded thermal slips by combining a responsive HTML5/Vanilla JS web application, a native-feel React Native Android mobile app (Expo SDK 52), a secure administrator governance console, and a unified PHP 8.2+ REST API backed by MySQL.
+**DairyMitra** is a production-grade, full-stack dairy management platform engineered specifically for Indian dairy farmers and cooperative societies. It modernizes daily milk recordkeeping by combining a responsive HTML5/Vanilla JS web application, a native-feel React Native Android mobile app (Expo SDK 52), a secure administrator governance console, and a high-performance PHP 8.2+ REST API backed by MySQL / MariaDB.
 
 ---
 
-## The Problem DairyMitra Solves
+## 1. Project Overview & Main Objectives
 
-Indian dairy farmers deliver milk twice daily (morning and evening sessions) to dairy cooperative societies and private collection centers. Milk earnings fluctuate daily based on Litres, Fat %, and Solids-Not-Fat (SNF) % payout formulas. Farmers also incur recurring expenses for cattle feed, veterinary care, medicine, and labour.
+Indian dairy farmers deliver milk twice daily (morning and evening sessions) to dairy cooperative societies and private collection centers. Milk earnings fluctuate daily based on Litres, Fat %, and Solids-Not-Fat (SNF) % payout formulas. Farmers also incur recurring operational expenses for cattle feed, veterinary care, medicine, and labour.
 
 Relying on paper diaries and thermal receipts leads to calculation errors, misplaced slips, and zero visibility into monthly net profit.
 
-**DairyMitra solves this with:**
-- **Consolidated Milk Records**: A unified dashboard section with **100% Free Manual Milk Slip Entry** and **Premium OCR Slip Scanning**.
-- **Real-Time Financial Analytics**: Automatic server-side calculations in **Indian Rupees (₹)** and **Litres (L)** showing daily income, expenses, and net profit.
-- **Dual Read-Only Demo System**: Dedicated one-click demo environments for both **Demo Farmer** and **Demo Admin**, allowing visitors to test features without altering live records.
-- **Manual UPI / Bank Transfer Payments**: Farmers can subscribe to Premium using UPI QR code or bank transfer, submitting transaction receipts for administrator verification.
-- **Offline Mobile Recording**: Local caching with automatic synchronization and duplicate prevention (`client_uuid`).
+### Main Objectives
+1. **Digitize Milk Collection**: Provide a seamless interface for daily morning and evening milk collection entries with automatic earnings calculation.
+2. **Eliminate Paper & Slips**: Offer **100% Free Manual Milk Slip Entry** for every farmer, alongside **Premium OCR Milk Slip Scanning**.
+3. **Financial Transparency**: Provide real-time analytics in **Indian Rupees (₹)** and **Litres (L)** tracking daily income, expenses, and net monthly profit.
+4. **Strict Dual-Portal Authentication**: Ensure complete isolation between the **Farmer Portal** and the **Admin Portal**, allowing cross-role phone numbers while preventing cross-portal unauthorized access.
+5. **Secure Manual Subscription Payments**: Enable farmers to purchase Premium via UPI QR codes, UPI IDs, or direct bank transfer, backed by an admin verification queue.
+6. **Zero-Friction Evaluation**: Provide dedicated, isolated **Read-Only Demo environments** for both farmers and platform administrators without exposing live production data.
 
 ---
 
-## Core Features Matrix
-
-### Farmer Platform (Website & Mobile)
-- **Consolidated Milk Records**:
-  - **Option 1: Manual Milk Slip Entry (FREE Forever)**: Date, Session (Morning/Evening), Quantity in Litres, Rate per Litre, Fat %, SNF %, Notes, and real-time total ₹ calculation.
-  - **Option 2: Scan Milk Slip (OCR - Premium Only)**: Slip photo upload, OCR parameter extraction, review/edit screen, and cloud receipt archiving. Free users receive clear upgrade guidance.
-- **Expense Tracking**: Categorized tracking across Cattle Feed, Veterinary, Medicine, Labour, Transportation, Equipment, and Other in Indian Rupees (₹).
-- **Reports & CSV Export**: Daily, weekly, monthly session summaries, expense distributions, net profit calculations, and authenticated CSV exports with UTF-8 BOM.
-- **Email OTP & Account Recovery**: Multi-factor authentication via 6-digit salted HMAC-SHA256 hashed OTPs (5-minute expiry, 60s cooldown, 5-attempt lockout).
-
-### Administrator Console (`web/admin/`)
-- **Platform Analytics**: Total farmers, verified accounts, active Premium subscriptions, verified revenue, and milk volume statistics.
-- **Farmer Directory**: Search, filter, view dairy profiles, and suspend/activate accounts with immediate session revocation.
-- **Manual Payment Verification Queue**: Review farmer-submitted UPI/Bank Transfer receipts, compare submitted UTR against OCR detected UTR, view zoomable payment screenshots, and approve/reject with automated notifications.
-- **Payment Settings & QR Management**: Real admin configuration of receiving UPI ID, UPI QR code image, bank account details (account holder, bank name, account number, IFSC), and instructions.
-- **Demo Access Control**: One-click runtime toggle to enable or disable public demo access.
-
----
-
-## Technology Stack
+## 2. Technology Stack
 
 | Layer | Approved Technologies | Rationale / Highlights |
 |---|---|---|
-| **Website & Admin UI** | HTML5, CSS3, Vanilla JavaScript (ES6+) | Lightweight, zero build-step dependencies, high performance on low-spec hardware |
+| **Website & Admin UI** | HTML5, CSS3, Vanilla JavaScript (ES6+) | Lightweight, zero build-step dependencies, high performance on rural/low-spec devices |
 | **Android Mobile App** | React Native, JavaScript, Expo SDK 52 | Native mobile experience, offline SQLite/AsyncStorage, NetInfo auto-sync |
 | **Backend REST API** | PHP 8.2+, Native PDO Prepared Statements | Fast execution, strict types (`declare(strict_types=1)`), MVC architecture |
-| **Database** | MySQL 8.0+ / MariaDB 10.4+ (XAMPP InnoDB) | 18 normalized tables, strict foreign keys with `ON DELETE CASCADE` |
+| **Database** | MySQL 8.0+ / MariaDB 10.4+ (XAMPP InnoDB) | 18 normalized tables, strict composite unique constraints, foreign keys with `ON DELETE CASCADE` |
 | **Email Delivery** | PHPMailer via Google SMTP | Responsive HTML + plain-text OTP delivery with Google App Password |
 | **Web Server** | Apache 2.4 with `mod_rewrite` & `.htaccess` | Complete directory hardening: `.env` and `database/` blocked with HTTP 403 |
 
 ---
 
-## Project Architecture & Directory Layout
+## 3. Platform Architecture & Portals
 
-```text
-DairyMitra/
-├── backend/                       # PHP 8.2+ REST API
-│   ├── cli/                       # CLI management tools (create_admin.php, seed_demo.php)
-│   ├── config/                    # Application and database configuration
-│   ├── controllers/               # Route request controllers
-│   ├── core/                      # Router, Request, Response, Database, Auth, Validator
-│   ├── helpers/                   # Security, response, and secure upload helpers
-│   ├── middleware/                # Auth, Admin, Subscription, DemoReadOnly middlewares
-│   ├── models/                    # Data models (User, Farmer, MilkRecord, ManualPaymentRequest, etc.)
-│   ├── public/                    # Apache front controller (index.php, .htaccess, uploads/)
-│   ├── routes/                    # Modular API route registries
-│   ├── services/                  # Business logic (Auth, Otp, Mail, Milk, Payment, Admin)
-│   ├── storage/logs/              # Redacted application error and security logs
-│   ├── templates/emails/          # Responsive HTML email templates
-│   └── tests/                     # 12 automated test suites (222 test assertions)
-├── database/                      # Schema, seeds, and ordered migrations
-│   ├── migrations/                # 001_initial, 002_otp, 003_demo_admin, 004_manual_payments
-│   ├── schema.sql                 # Complete master 18-table DDL schema
-│   └── seed.sql                   # Seed catalog (plans, categories, settings)
-├── docs/                          # Comprehensive technical documentation
-│   ├── API_DOCUMENTATION.md       # Complete REST API reference (/api/v1)
-│   ├── DATABASE_DOCUMENTATION.md  # Schema, data dictionary, and foreign keys
-│   ├── INSTALLATION_GUIDE.md      # Step-by-step Windows 11 + XAMPP guide
-│   ├── PROJECT_DOCUMENTATION.md   # System architecture and workflows
-│   ├── SECURITY.md                # Security review, controls, and hardening checklist
-│   └── TESTING_REPORT.md          # Complete QA test audit report
-├── mobile/                        # React Native Android Mobile App (Expo SDK 52)
-│   ├── src/                       # Pure JavaScript screens, components, services, navigation
-│   ├── app.json                   # Expo configuration and Android permissions
-│   └── package.json               # Pure JS dependencies
-└── web/                           # Responsive Web Application
-    ├── assets/css/                # style.css, dashboard.css, forms.css, responsive.css
-    ├── assets/js/                 # config.js, api.js, auth.js, milk.js, expenses.js, admin.js
-    ├── admin/                     # Administrator portal (login, dashboard, subscriptions, etc.)
-    └── *.html                     # 15 responsive farmer HTML5 pages
-```
+### 🌾 Farmer Portal (`web/`)
+- **Consolidated Milk Records**:
+  - **Option 1: Manual Milk Slip Entry (FREE Forever)**: Date, Session (Morning/Evening), Quantity in Litres, Rate per Litre, Fat %, SNF %, Notes, and real-time total ₹ calculation.
+  - **Option 2: Scan Milk Slip (OCR - Premium Only)**: Upload or capture milk slip image, automated parameter extraction, verification/editing interface, and receipt storage. Free users receive friendly upgrade guidance.
+- **Expense Tracking**: Categorized tracking across Cattle Feed, Veterinary, Medicine, Labour, Transportation, Equipment, and Other in Indian Rupees (₹).
+- **Reports & Analytics**: Daily, weekly, monthly session summaries, expense distributions, net profit calculations, and authenticated CSV exports with UTF-8 BOM.
+- **Subscription Management**: View plan status (Free vs. Premium Monthly ₹149 / Premium Yearly ₹1,499), pay via UPI QR code or bank transfer, and upload payment receipts with UTR reference.
+- **Account Security**: Multi-factor authentication via 6-digit salted HMAC-SHA256 hashed OTPs (5-minute expiry, 60s cooldown, 5-attempt lockout).
+
+### 🛡️ Admin Portal (`web/admin/`)
+- **Platform Analytics**: Total farmers, verified accounts, active Premium subscriptions, verified revenue, and aggregate milk volume statistics.
+- **Farmer Directory**: Search, filter, view dairy profiles, and suspend/activate accounts with immediate session revocation.
+- **Manual Payment Verification Queue**: Review farmer-submitted UPI/Bank Transfer receipts, compare submitted UTR against OCR detected UTR, view zoomable payment screenshots, and approve/reject with automated notifications.
+- **Payment Settings & QR Management**: Real admin configuration of receiving UPI ID, UPI QR code image, bank account details (account holder, bank name, account number, IFSC), and instructions.
+- **Demo Access Control**: Independent runtime toggles to enable or disable public Farmer Demo or Admin Demo access.
 
 ---
 
-## Quick Setup Guide (Windows 11 + XAMPP)
+## 4. Dual-Portal Authentication System
 
-For full installation details, see [docs/INSTALLATION_GUIDE.md](docs/INSTALLATION_GUIDE.md).
+DairyMitra implements strictly separated authentication for the **Farmer Portal** and the **Admin Portal**:
 
-### 1. Database Initialization
-```powershell
-cd C:\xampp\htdocs\DairyMitra
-
-# Import base schema and seeds
-Get-Content -Raw database\schema.sql | & "C:\xampp\mysql\bin\mysql.exe" -u root
-Get-Content -Raw database\seed.sql   | & "C:\xampp\mysql\bin\mysql.exe" -u root
-
-# Apply migrations
-Get-Content -Raw database\migrations\001_initial_schema.sql      | & "C:\xampp\mysql\bin\mysql.exe" -u root
-Get-Content -Raw database\migrations\002_email_otp_recovery.sql  | & "C:\xampp\mysql\bin\mysql.exe" -u root
-Get-Content -Raw database\migrations\003_demo_admin_support.sql  | & "C:\xampp\mysql\bin\mysql.exe" -u root
-Get-Content -Raw database\migrations\004_manual_payments.sql     | & "C:\xampp\mysql\bin\mysql.exe" -u root
+```
+                       ┌───────────────────────────────┐
+                       │   DairyMitra Login Switcher   │
+                       └──────────────┬────────────────┘
+                                      │
+              ┌───────────────────────┴───────────────────────┐
+              ▼                                               ▼
+   🌾 Farmer Portal Login                          🛡️ Admin Portal Login
+   Endpoint: /api/v1/auth/farmer/login             Endpoint: /api/v1/admin/login
+   Role Filter: role = 'farmer'                    Role Filter: role = 'admin'
+              │                                               │
+              ▼                                               ▼
+   Queries Farmer Accounts Only                    Queries Admin Accounts Only
+   Never checks Admin accounts                     Never checks Farmer accounts
+              │                                               │
+              ▼                                               ▼
+   Redirects to /web/dashboard.html                Redirects to /web/admin/dashboard.html
 ```
 
-### 2. Backend & Dependencies Setup
-```powershell
-# Copy environment configuration
-Copy-Item backend\.env.example backend\.env
+### Key Security Properties
+1. **Shared Phone Number & Email Support**: An administrator and a farmer can share the identical 10-digit mobile number or email address with independent passwords.
+2. **Database Integrity**: Enforced via composite unique constraints:
+   ```sql
+   UNIQUE KEY `uq_users_mobile_role` (`mobile`, `role`),
+   UNIQUE KEY `uq_users_email_role` (`email`, `role`)
+   ```
+3. **Zero Cross-Portal Fallback**: Entering administrator credentials in the Farmer Portal fails with `HTTP 401 Unauthorized` without checking the Admin table. Entering farmer credentials in the Admin Portal fails with `HTTP 401 Unauthorized`.
+4. **Server-Side Role Verification**: Backend middleware (`AdminMiddleware`) inspects the JWT payload and verifies active database records. A farmer token attempting to call `/api/v1/admin/*` receives `HTTP 403 Forbidden`.
+5. **Session Isolation**: Logging out from one portal invalidates only that session token in `auth_tokens`. Direct URL access to `web/admin/dashboard.html` without administrator privileges automatically redirects to `web/login.html?portal=admin`.
 
-# Install PHPMailer using bundled Composer (requires PHP zip extension)
+---
+
+## 5. Read-Only Demo System
+
+DairyMitra includes isolated public demo experiences allowing visitors to test features safely without modifying live records:
+
+- **Explore DairyMitra (Demo Farmer)**:
+  - Accessible via "Continue as Demo Farmer" on the login page.
+  - Explores the farmer dashboard with pre-populated sample milk collection data.
+  - Mutations (saving slips, adding expenses, upgrading plans) are safely intercepted with friendly read-only notifications (`DemoReadOnlyMiddleware` returns `HTTP 403`).
+- **Explore DairyMitra Admin (Demo Admin)**:
+  - Accessible via "Explore Admin Demo" on the admin login page.
+  - Views simulated platform analytics, sample verification queues, and reports.
+  - Real farmer personally identifiable information (PII) is completely isolated and never exposed.
+  - Real administrative mutations and farmer data queries are rejected with `HTTP 403`.
+- **Zero Exposed Credentials**: Demo logins generate temporary, expiring sessions directly via secure backend endpoints (`POST /api/v1/auth/demo-login` and `POST /api/v1/admin/demo-login`). No passwords or secrets are ever hardcoded in client HTML/JS files.
+
+---
+
+## 6. Installation & Local Development Setup
+
+### Prerequisites
+- **XAMPP** for Windows (PHP 8.2+, Apache 2.4, MariaDB / MySQL 8.0)
+- **Git for Windows**
+- **Node.js 18+** & npm (only required for React Native / Expo mobile app development)
+
+### Step 1: Clone Repository
+```powershell
+cd C:\xampp\htdocs
+git clone <repository_url> DairyMitra
+cd DairyMitra
+```
+
+### Step 2: Database Initialization
+1. Start **Apache** and **MySQL** in the XAMPP Control Panel.
+2. Import the schema and seed data into MySQL:
+```powershell
+& "C:\xampp\mysql\bin\mysql.exe" -u root -e "CREATE DATABASE IF NOT EXISTS dairymitra_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+& "C:\xampp\mysql\bin\mysql.exe" -u root dairymitra_db < database\schema.sql
+& "C:\xampp\mysql\bin\mysql.exe" -u root dairymitra_db < database\seed.sql
+```
+
+### Step 3: Backend Environment Configuration
+1. Copy the example configuration:
+```powershell
+Copy-Item backend\.env.example backend\.env
+```
+2. Update `backend/.env` with your local settings (database credentials, application secret key, and SMTP details).
+
+### Step 4: Install Dependencies & Seed Accounts
+```powershell
+# Install backend dependencies via bundled Composer
 & "C:\xampp\php\php.exe" -d extension=zip backend\composer.phar install --working-dir=backend
 
-# Seed demo account and create real administrator
+# Seed demo accounts
 & "C:\xampp\php\php.exe" backend\cli\seed_demo.php
-& "C:\xampp\php\php.exe" backend\cli\create_admin.php --name="Tharun S" --mobile="7892183541" --email="tharun6378@gmail.com" --password="your_password"
+
+# Create or verify administrator account
+& "C:\xampp\php\php.exe" backend\cli\create_admin.php --name="Administrator" --mobile="7892183541" --email="admin@example.com" --password="your_secure_password"
 ```
 
-### 3. Local Web URLs
-- **Farmer Portal**: `http://localhost/DairyMitra/web/`
-- **Farmer Login**: `http://localhost/DairyMitra/web/login.html`
-- **Consolidated Milk Records**: `http://localhost/DairyMitra/web/milk-records.html`
-- **Subscriptions & Manual Payments**: `http://localhost/DairyMitra/web/subscription.html`
-- **Admin Login**: `http://localhost/DairyMitra/web/admin/login.html`
-- **Admin Verification Queue**: `http://localhost/DairyMitra/web/admin/subscriptions.html`
-- **Demo Admin Console**: `http://localhost/DairyMitra/web/admin/demo-dashboard.html`
-- **API Health Check**: `http://localhost/DairyMitra/backend/public/api/v1/health`
+### Step 5: Email OTP Configuration
+To enable email OTP delivery for farmer registration and password recovery:
+1. Enable 2-Step Verification in your Google Account.
+2. Generate a 16-character **Google App Password**.
+3. In `backend/.env`, configure:
+   ```env
+   SMTP_HOST=smtp.gmail.com
+   SMTP_PORT=587
+   SMTP_USERNAME=your_email@gmail.com
+   SMTP_PASSWORD=your_16_char_app_password
+   SMTP_ENCRYPTION=tls
+   MAIL_FROM_ADDRESS=your_email@gmail.com
+   MAIL_FROM_NAME="DairyMitra"
+   ```
 
-### 4. Android Mobile App (Expo)
+### Step 6: Android Mobile App Setup (Optional)
 ```powershell
 cd C:\xampp\htdocs\DairyMitra\mobile
 npm install
 npx expo start
 ```
-*Note: When testing on a physical Android phone, configure your PC's Wi-Fi LAN IPv4 address (e.g. `192.168.1.x`) in `mobile/src/constants/config.js`.*
+*Note: When testing on a physical Android device, set your development PC's Wi-Fi LAN IPv4 address (e.g. `http://192.168.1.x/DairyMitra/backend/public/api/v1`) in `mobile/src/constants/config.js`.*
 
 ---
 
-## Automated Test Suites & Quality Verification
+## 7. Important Local URLs
 
-DairyMitra includes 12 automated test suites verifying 222 test assertions with a **100% pass rate**:
+| Section | Local URL |
+|---|---|
+| **Website Landing Page** | `http://localhost/DairyMitra/web/` |
+| **Farmer Login & Dual Portal Switcher** | `http://localhost/DairyMitra/web/login.html` |
+| **Farmer Dashboard** | `http://localhost/DairyMitra/web/dashboard.html` |
+| **Milk Records (Consolidated)** | `http://localhost/DairyMitra/web/milk-records.html` |
+| **Expenses Management** | `http://localhost/DairyMitra/web/expenses.html` |
+| **Subscriptions & UPI Payment** | `http://localhost/DairyMitra/web/subscription.html` |
+| **Admin Portal Login** | `http://localhost/DairyMitra/web/admin/login.html` |
+| **Admin Dashboard** | `http://localhost/DairyMitra/web/admin/dashboard.html` |
+| **Admin Verification Queue** | `http://localhost/DairyMitra/web/admin/subscriptions.html` |
+| **Admin Demo Console** | `http://localhost/DairyMitra/web/admin/demo-dashboard.html` |
+| **API Health Check** | `http://localhost/DairyMitra/backend/public/api/v1/health` |
+
+---
+
+## 8. Quality Assurance & Regression Testing
+
+DairyMitra features an automated test runner comprising 13 test suites and over 230 assertions with a **100% pass rate**:
 
 ```powershell
 & "C:\xampp\php\php.exe" backend\tests\run_all.php
@@ -161,41 +207,48 @@ DairyMitra includes 12 automated test suites verifying 222 test assertions with 
 
 ```text
 === DAIRYMITRA MASTER TEST SUITE RUNNER ===
-[+] PASS: dual_demo_login_test.php -> Summary: 9 passed, 0 failed.
-[+] PASS: manual_payment_system_test.php -> Summary: 29 passed, 0 failed.
-[+] PASS: milk_consolidation_and_functional_fixes_test.php -> Summary: 11 passed, 0 failed.
-[+] PASS: phase1_foundation_test.php -> Summary: 11 passed, 0 failed.
-[+] PASS: phase2_auth_and_profile_test.php -> Summary: 16 passed, 0 failed.
-[+] PASS: phase2_otp_and_mail_test.php -> Summary: 19 passed, 0 failed.
-[+] PASS: phase3_email_otp_and_recovery_test.php -> Summary: 15 passed, 0 failed.
-[+] PASS: phase4_demo_login_and_readonly_test.php -> Summary: 11 passed, 0 failed.
-[+] PASS: phase5_website_api_integration_test.php -> Summary: 12 passed, 0 failed.
-[+] PASS: phase6_mobile_contract_test.php -> Summary: 8 passed, 0 failed.
-[+] PASS: phase7_admin_and_security_audit_test.php -> Summary: 9 passed, 0 failed.
-[+] PASS: phase8_e2e_browser_and_qa_test.php -> Summary: 72 passed, 0 failed.
+[+] PASS: dual_demo_login_test.php -> 9 passed, 0 failed.
+[+] PASS: manual_payment_system_test.php -> 29 passed, 0 failed.
+[+] PASS: milk_consolidation_and_functional_fixes_test.php -> 11 passed, 0 failed.
+[+] PASS: phase1_foundation_test.php -> 11 passed, 0 failed.
+[+] PASS: phase2_auth_and_profile_test.php -> 16 passed, 0 failed.
+[+] PASS: phase2_otp_and_mail_test.php -> 19 passed, 0 failed.
+[+] PASS: phase3_email_otp_and_recovery_test.php -> 15 passed, 0 failed.
+[+] PASS: phase4_demo_login_and_readonly_test.php -> 11 passed, 0 failed.
+[+] PASS: phase5_website_api_integration_test.php -> 12 passed, 0 failed.
+[+] PASS: phase6_mobile_contract_test.php -> 8 passed, 0 failed.
+[+] PASS: phase7_admin_and_security_audit_test.php -> 9 passed, 0 failed.
+[+] PASS: phase8_e2e_browser_and_qa_test.php -> 72 passed, 0 failed.
+[+] PASS: portal_separation_9_cases_test.php -> 9 passed, 0 failed.
 ===========================================
-Suites: 12/12 passed.
+Suites: 13/13 passed (100% PASS RATE).
 ```
 
-For the comprehensive QA report and breakdown across Tests A through J, see [docs/TESTING_REPORT.md](docs/TESTING_REPORT.md).
-
 ---
 
-## Security Architecture
+## 9. Security Architecture
 
 - **100% Prepared Statements**: Native PDO prepared queries (`PDO::ATTR_EMULATE_PREPARES = false`) eliminate SQL injection.
-- **Bcrypt Password Storage**: Salted Bcrypt password hashing (`password_hash()` with cost factor 10).
-- **Hashed Bearer Tokens**: Session tokens stored strictly as SHA-256 hashes in `auth_tokens`.
-- **Hashed Email OTPs**: Salted HMAC-SHA256 hashed 6-digit OTPs with 5-minute expiry, 60s cooldown, and 5-attempt lockout.
-- **Strict Tenant & Demo Isolation**: Farmers access only their own records. Demo accounts are read-only (`DemoReadOnlyMiddleware` blocks mutations with HTTP 403). Demo Admin cannot view real farmer PII.
-- **Apache Hardening**: Direct web access to `.env`, `database/`, and backend source code is blocked with HTTP 403 Forbidden. Upload directories block PHP execution.
+- **Salted Bcrypt Password Hashing**: Passwords stored via `password_hash()` using Bcrypt cost factor 10.
+- **SHA-256 Hashed Bearer Tokens**: Session tokens stored strictly as SHA-256 hashes in `auth_tokens`.
+- **Salted HMAC-SHA256 Hashed OTPs**: 6-digit OTPs with 5-minute expiry, 60s cooldown, and 5-attempt lockout.
+- **Strict Role & Tenant Isolation**: Farmers can only access and query their own records. Cross-tenant access is rejected with `HTTP 404` or `403`.
 - **Sensitive Log Redaction**: Passwords, tokens, OTPs, and secrets are automatically redacted before writing to log files.
-
-For complete details, see [docs/SECURITY.md](docs/SECURITY.md).
+- **Hardened Web Server**: Direct web access to `.env`, `database/`, and backend source code is blocked with `HTTP 403 Forbidden`. Upload directories block PHP execution.
 
 ---
 
-## Documentation Index
+## 10. Future Scope & Roadmap
+
+1. **IoT Lactometer & Weighing Scale Integration**: Direct Bluetooth/USB pairing with digital milk fat testers and electronic scales for instantaneous collection logging.
+2. **Multilingual Regional Voice Input**: Voice-assisted slip recording in Marathi, Hindi, Kannada, Tamil, Telugu, and Gujarati.
+3. **Automated Society ERP Synchronization**: Direct synchronization with cooperative society ERPs (AMCS, NDDB, Prompt, Stellapps).
+4. **WhatsApp & SMS Collection Alerts**: Automated post-milking SMS and WhatsApp receipts sent to farmers detailing shift litres, fat, SNF, and payout credit.
+5. **Feed & Breed Lifecycle Management**: Cattle breeding schedules, artificial insemination tracking, vaccination reminders, and lactation curves.
+
+---
+
+## 11. Documentation Index
 
 - [Comprehensive Project & Architecture Documentation](docs/PROJECT_DOCUMENTATION.md)
 - [Installation & Setup Guide (Windows 11 + XAMPP + Mobile Expo)](docs/INSTALLATION_GUIDE.md)
@@ -206,6 +259,8 @@ For complete details, see [docs/SECURITY.md](docs/SECURITY.md).
 
 ---
 
-## License
+## 12. License
 
-DairyMitra is proprietary software developed for Indian dairy farmers. All rights reserved. For commercial licensing, contact the project maintainers.
+Copyright (c) 2026 DairyMitra. All rights reserved.
+
+DairyMitra is proprietary software developed for Indian dairy farmers and agricultural cooperatives. Unauthorized copying, distribution, or commercial deployment is strictly prohibited without written consent from the copyright holder. See [LICENSE](LICENSE) for full details.

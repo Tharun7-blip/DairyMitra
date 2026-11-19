@@ -69,9 +69,9 @@ if (strlen($password) < 8) {
 try {
     $db = Database::getInstance();
 
-    $existing = $db->fetch('SELECT id, role FROM users WHERE mobile = :mobile LIMIT 1', ['mobile' => $mobile]);
+    $existing = $db->fetch("SELECT id, role FROM users WHERE mobile = :mobile AND role = 'admin' LIMIT 1", ['mobile' => $mobile]);
     if ($existing) {
-        fwrite(STDERR, "Error: A user with mobile {$mobile} already exists (ID: {$existing['id']}, role: {$existing['role']}).\n");
+        fwrite(STDERR, "Error: An administrator account with mobile {$mobile} already exists (ID: {$existing['id']}).\n");
         exit(1);
     }
 

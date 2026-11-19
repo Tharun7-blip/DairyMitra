@@ -186,10 +186,11 @@ $resAdminLogin = httpGet("{$baseUrl}/web/admin/login.html");
 assertCondition("Admin login page returns HTTP 200", $resAdminLogin['status'] === 200);
 assertCondition("Admin login contains 'Explore Admin Demo' button (id='admin-demo-login-btn')", strpos($resAdminLogin['body'], 'id="admin-demo-login-btn"') !== false);
 
-// Authenticate as Real Admin using POST /api/v1/auth/login
-$adminAuth = httpPost("{$baseUrl}/backend/public/api/v1/auth/login", [
-    'mobile' => '7892183541',
+// Authenticate as Real Admin using POST /api/v1/admin/login
+$adminAuth = httpPost("{$baseUrl}/backend/public/api/v1/admin/login", [
+    'identifier' => '7892183541',
     'password' => 't1234561',
+    'portal' => 'admin',
     'device_name' => 'DairyMitra Admin Console'
 ]);
 assertCondition("Real Admin login returns HTTP 200", $adminAuth['status'] === 200);

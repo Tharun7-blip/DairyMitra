@@ -182,42 +182,110 @@
     const reason = params.get('reason');
     if (reason === 'session_expired') {
       DM_UI.showAlert('login-alert', 'Your session expired or was signed out. Please sign in again.', 'warning');
+      DM_UI.showAlert('admin-login-alert', 'Your admin session expired. Please sign in again.', 'warning');
     } else if (reason === 'logged_out') {
       DM_UI.showAlert('login-alert', 'You have been signed out safely.', 'success');
+      DM_UI.showAlert('admin-login-alert', 'You have been signed out safely.', 'success');
     } else if (reason === 'verified') {
-      DM_UI.showAlert('login-alert', 'Email verified successfully! You can now log in with your mobile number and password.', 'success');
+      DM_UI.showAlert('login-alert', 'Email verified successfully! You can now log in with your mobile number or email and password.', 'success');
     } else if (reason === 'password_reset') {
       DM_UI.showAlert('login-alert', 'Password updated successfully! Please log in with your new password.', 'success');
+    } else if (reason === 'admin_auth_required') {
+      DM_UI.showAlert('admin-login-alert', 'Administrator privileges are required to access that page.', 'warning');
     }
 
-    const form = document.getElementById('login-form');
-    const submitBtn = document.getElementById('login-submit-btn');
-    const demoBtn = document.getElementById('demo-login-btn');
+    // Portal Switcher (Farmer Portal vs Admin Portal)
+    const tabFarmer = document.getElementById('tab-farmer-portal');
+    const tabAdmin = document.getElementById('tab-admin-portal');
+    const secFarmer = document.getElementById('section-farmer-portal');
+    const secAdmin = document.getElementById('section-admin-portal');
 
-    if (form) {
-      form.addEventListener('submit', async (e) => {
+    function switchPortal(portal) {
+      if (portal === 'admin') {
+        if (tabAdmin) {
+          tabAdmin.classList.add('active', 'admin-portal');
+          tabAdmin.setAttribute('aria-selected', 'true');
+        }
+        if (tabFarmer) {
+          tabFarmer.classList.remove('active');
+          tabFarmer.setAttribute('aria-selected', 'false');
+        }
+        if (secAdmin) secAdmin.classList.remove('hidden');
+        if (secFarmer) secFarmer.classList.add('hidden');
+      } else {
+        if (tabFarmer) {
+          tabFarmer.classList.add('active');
+          tabFarmer.setAttribute('aria-selected', 'true');
+        }
+        if (tabAdmin) {
+          tabAdmin.classList.remove('active', 'admin-portal');
+          tabAdmin.setAttribute('aria-selected', 'false');
+        }
+        if (secFarmer) secFarmer.classList.remove('hidden');
+        if (secAdmin) secAdmin.classList.add('hidden');
+      }
+    }
+
+    if (tabFarmer) tabFarmer.addEventListener('click', () => switchPortal('farmer'));
+    if (tabAdmin) tabAdmin.addEventListener('click', () => switchPortal('admin'));
+
+    // Check if initial portal is specified via URL parameter
+    if (params.get('portal') === 'admin' || window.location.hash === '#admin') {
+      switchPortal('admin');
+    }
+
+    // Password Visibility Toggles
+    document.querySelectorAll('.btn-toggle-password').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const targetId = btn.getAttribute('data-toggle-for');
+        const input = document.getElementById(targetId);
+        if (!input) return;
+        if (input.type === 'password') {
+          input.type = 'text';
+          btn.textContent = '🙈';
+          btn.setAttribute('aria-label', 'Hide password');
+        } else {
+          input.type = 'password';
+          btn.textContent = '👁️';
+          btn.setAttribute('aria-label', 'Show password');
+        }
+      });
+    });
+
+    // 1. Farmer Portal Form Submission
+    const farmerForm = document.getElementById('login-form');
+    const farmerSubmitBtn = document.getElementById('login-submit-btn');
+    if (farmerForm) {
+      farmerForm.addEventListener('submit', async (e) => {
         e.preventDefault();
-        DM_UI.clearFieldErrors(form);
+        DM_UI.clearFieldErrors(farmerForm);
         DM_UI.showAlert('login-alert', '');
 
-        const mobile = form.mobile.value.trim();
-        const password = form.password.value;
-        if (!mobile || !password) {
-          DM_UI.showAlert('login-alert', 'Please enter your mobile number and password.', 'error');
+        const identifierInput = farmerForm.querySelector('[name="identifier"]') || farmerForm.querySelector('[name="mobile"]');
+        const identifier = identifierInput ? identifierInput.value.trim() : '';
+        const password = farmerForm.password ? farmerForm.password.value : '';
+
+        if (!identifier || !password) {
+          DM_UI.showAlert('login-alert', 'Please enter your phone number or email and password.', 'error');
           return;
         }
 
-        submitBtn.disabled = true;
-        submitBtn.textContent = 'Signing in...';
+        if (farmerSubmitBtn) {
+          farmerSubmitBtn.disabled = true;
+          farmerSubmitBtn.textContent = 'Signing in to Farmer Portal...';
+        }
 
+        // Strictly post to Farmer Portal authentication
         const res = await DM_API.post(
           '/auth/login',
-          { mobile, password, device_name: 'DairyMitra Web Browser' },
+          { identifier, password, portal: 'farmer', device_name: 'DairyMitra Farmer Portal' },
           { skipAuth: true, ignoreUnauthorizedRedirect: true }
         );
 
-        submitBtn.disabled = false;
-        submitBtn.textContent = 'Login to DairyMitra';
+        if (farmerSubmitBtn) {
+          farmerSubmitBtn.disabled = false;
+          farmerSubmitBtn.textContent = 'Login to Farmer Dashboard';
+        }
 
         if (!res.ok) {
           if (res.status === 403 && res.errors && res.errors.email_verification === 'pending') {
@@ -230,27 +298,76 @@
             if (verifyLink) verifyLink.classList.remove('hidden');
             return;
           }
-          DM_UI.applyFieldErrors(form, res.errors);
+          DM_UI.applyFieldErrors(farmerForm, res.errors);
           DM_UI.showAlert('login-alert', res.message, 'error');
           return;
         }
 
-        if (res.data.user && res.data.user.role === 'admin') {
-          window.sessionStorage.setItem('dm_admin_token', res.data.token);
-          window.location.href = 'admin/dashboard.html';
-          return;
-        }
-
+        // Guard: Farmer portal must open only Farmer Dashboard
         DM_STORAGE.saveSession(res.data.token, res.data.user, false);
         window.location.href = 'dashboard.html';
       });
     }
 
+    // 2. Admin Portal Form Submission
+    const adminForm = document.getElementById('admin-login-form');
+    const adminSubmitBtn = document.getElementById('admin-login-submit-btn');
+    if (adminForm) {
+      adminForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        DM_UI.clearFieldErrors(adminForm);
+        DM_UI.showAlert('admin-login-alert', '');
+
+        const identifierInput = adminForm.querySelector('[name="identifier"]') || adminForm.querySelector('[name="mobile"]');
+        const identifier = identifierInput ? identifierInput.value.trim() : '';
+        const password = adminForm.password ? adminForm.password.value : '';
+
+        if (!identifier || !password) {
+          DM_UI.showAlert('admin-login-alert', 'Please enter your admin phone number or email and password.', 'error');
+          return;
+        }
+
+        if (adminSubmitBtn) {
+          adminSubmitBtn.disabled = true;
+          adminSubmitBtn.textContent = 'Verifying Admin Credentials...';
+        }
+
+        // Strictly post to Admin Portal authentication (never checks farmer accounts)
+        const res = await DM_API.post(
+          '/admin/login',
+          { identifier, password, portal: 'admin', device_name: 'DairyMitra Admin Console' },
+          { skipAuth: true, ignoreUnauthorizedRedirect: true }
+        );
+
+        if (adminSubmitBtn) {
+          adminSubmitBtn.disabled = false;
+          adminSubmitBtn.textContent = 'Sign In to Admin Dashboard';
+        }
+
+        if (!res.ok) {
+          DM_UI.applyFieldErrors(adminForm, res.errors);
+          DM_UI.showAlert('admin-login-alert', res.message, 'error');
+          return;
+        }
+
+        // Guard: Verify returned account has admin role
+        if (!res.data.user || res.data.user.role !== 'admin') {
+          DM_UI.showAlert('admin-login-alert', 'Access denied. Administrator privileges are required.', 'error');
+          return;
+        }
+
+        window.sessionStorage.setItem('dm_admin_token', res.data.token);
+        window.location.href = 'admin/dashboard.html';
+      });
+    }
+
+    // Demo Farmer Button
+    const demoBtn = document.getElementById('demo-login-btn');
     if (demoBtn) {
       demoBtn.addEventListener('click', async () => {
         DM_UI.showAlert('login-alert', '');
         demoBtn.disabled = true;
-        demoBtn.textContent = 'Starting Demo Session...';
+        demoBtn.textContent = 'Starting Demo Farmer Session...';
 
         const res = await DM_API.post(
           '/auth/demo-login',
@@ -270,12 +387,13 @@
       });
     }
 
+    // Demo Admin Button
     const adminDemoBtn = document.getElementById('admin-demo-login-btn');
     if (adminDemoBtn) {
       adminDemoBtn.addEventListener('click', async () => {
-        DM_UI.showAlert('login-alert', '');
+        DM_UI.showAlert('admin-login-alert', '');
         adminDemoBtn.disabled = true;
-        adminDemoBtn.textContent = 'Starting Admin Demo...';
+        adminDemoBtn.textContent = 'Starting Admin Demo Session...';
 
         const res = await DM_API.post(
           '/admin/demo-login',
@@ -286,7 +404,7 @@
         if (!res.ok) {
           adminDemoBtn.disabled = false;
           adminDemoBtn.textContent = 'Explore Admin Demo';
-          DM_UI.showAlert('login-alert', res.message, res.status === 403 ? 'warning' : 'error');
+          DM_UI.showAlert('admin-login-alert', res.message, res.status === 403 ? 'warning' : 'error');
           return;
         }
 

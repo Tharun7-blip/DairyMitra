@@ -16,6 +16,7 @@ return static function (Router $router): void {
         $router->post('/verify-email', [AuthController::class, 'verifyEmail']);
         $router->post('/resend-email-otp', [AuthController::class, 'resendEmailOtp']);
         $router->post('/login', [AuthController::class, 'login']);
+        $router->post('/farmer/login', [AuthController::class, 'farmerLogin']);
         $router->post('/demo-login', [AuthController::class, 'demoLogin']);
 
         // Public password recovery via email OTP

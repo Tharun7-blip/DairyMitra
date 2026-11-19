@@ -396,7 +396,7 @@ try {
     $adminId = (int) $db->lastInsertId();
     $tempUserIds[] = $adminId;
 
-    $rAdminLogin = mf_http('POST', "{$apiBase}/auth/login", ['mobile' => $adminMobile, 'password' => $pass]);
+    $rAdminLogin = mf_http('POST', "{$apiBase}/admin/login", ['identifier' => $adminMobile, 'password' => $pass]);
     $adminHdr = ['Authorization: Bearer ' . ($rAdminLogin['json']['data']['token'] ?? '')];
     $rAdminDash = mf_http('GET', "{$apiBase}/admin/dashboard", null, $adminHdr);
     $rAdminRep = mf_http('GET', "{$apiBase}/admin/reports", null, $adminHdr);

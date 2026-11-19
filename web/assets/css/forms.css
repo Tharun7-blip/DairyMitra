@@ -258,3 +258,81 @@
   gap: 10px;
   flex-wrap: wrap;
 }
+
+/* Portal Switcher & Password Visibility */
+.portal-switch {
+  display: flex;
+  background: var(--dm-slate-100);
+  border: 1px solid var(--dm-slate-200);
+  border-radius: var(--dm-radius-sm);
+  padding: 4px;
+  margin-bottom: 22px;
+  gap: 4px;
+}
+
+.portal-switch-btn {
+  flex: 1;
+  padding: 10px 12px;
+  border: none;
+  background: transparent;
+  color: var(--dm-slate-600);
+  font-family: inherit;
+  font-weight: 600;
+  font-size: 0.92rem;
+  border-radius: calc(var(--dm-radius-sm) - 2px);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.portal-switch-btn:hover {
+  color: var(--dm-slate-900);
+}
+
+.portal-switch-btn.active {
+  background: var(--dm-white);
+  color: var(--dm-green-800);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.portal-switch-btn.active.admin-portal {
+  color: #0f172a;
+}
+
+.input-group-password {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.input-group-password .form-control {
+  padding-right: 44px;
+}
+
+.btn-toggle-password {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: none;
+  color: var(--dm-slate-500);
+  cursor: pointer;
+  padding: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.05rem;
+  line-height: 1;
+  border-radius: 4px;
+}
+
+.btn-toggle-password:hover {
+  color: var(--dm-slate-800);
+  background: var(--dm-slate-100);
+}
+

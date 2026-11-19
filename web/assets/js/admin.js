@@ -163,6 +163,24 @@
       DM_UI.showAlert('admin-login-alert', 'Please sign in with an authorized Administrator account.', 'warning');
     }
 
+    // Password Visibility Toggles
+    document.querySelectorAll('.btn-toggle-password').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const targetId = btn.getAttribute('data-toggle-for');
+        const input = document.getElementById(targetId);
+        if (!input) return;
+        if (input.type === 'password') {
+          input.type = 'text';
+          btn.textContent = '🙈';
+          btn.setAttribute('aria-label', 'Hide password');
+        } else {
+          input.type = 'password';
+          btn.textContent = '👁️';
+          btn.setAttribute('aria-label', 'Show password');
+        }
+      });
+    });
+
     const form = document.getElementById('admin-login-form');
     if (!form) return;
 
@@ -173,33 +191,45 @@
       btn.disabled = true;
       btn.textContent = 'Verifying Admin...';
 
-      const loginRes = await adminApi('/auth/login', {
+      const identifierInput = form.querySelector('[name="identifier"]') || form.querySelector('[name="mobile"]');
+      const identifier = identifierInput ? identifierInput.value.trim() : '';
+      const password = form.password ? form.password.value : '';
+
+      if (!identifier || !password) {
+        btn.disabled = false;
+        btn.textContent = 'Sign In to Admin Dashboard';
+        DM_UI.showAlert('admin-login-alert', 'Please enter your admin phone number or email and password.', 'error');
+        return;
+      }
+
+      const loginRes = await adminApi('/admin/login', {
         method: 'POST',
         skipAuth: true,
         ignoreAuthRedirect: true,
         body: {
-          mobile: form.mobile.value.trim(),
-          password: form.password.value,
+          identifier,
+          password,
+          portal: 'admin',
           device_name: 'DairyMitra Admin Console',
         },
       });
 
       if (!loginRes.ok) {
         btn.disabled = false;
-        btn.textContent = 'Sign In to Admin Panel';
+        btn.textContent = 'Sign In to Admin Dashboard';
         DM_UI.showAlert('admin-login-alert', loginRes.message, 'error');
         return;
       }
 
       if (!loginRes.data.user || loginRes.data.user.role !== 'admin') {
-        // Immediately revoke non-admin token if a farmer tried logging into admin console
+        // Immediately revoke non-admin token if a non-admin somehow authenticated
         await fetch(DM_CONFIG.API_BASE_URL + '/auth/logout', {
           method: 'POST',
           headers: { Authorization: `Bearer ${loginRes.data.token}`, 'Content-Type': 'application/json' },
           body: '{}',
         }).catch(() => {});
         btn.disabled = false;
-        btn.textContent = 'Sign In to Admin Panel';
+        btn.textContent = 'Sign In to Admin Dashboard';
         DM_UI.showAlert('admin-login-alert', 'Access denied. Administrator privileges are required.', 'error');
         return;
       }

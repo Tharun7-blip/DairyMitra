@@ -18,23 +18,38 @@
     </div>
 
     <div class="auth-card">
+      <!-- Portal Selector Switch Tabs -->
+      <div class="portal-switch" role="tablist" aria-label="Select Login Portal">
+        <a href="../login.html" class="portal-switch-btn" role="tab" style="text-decoration:none;">
+          🌾 Farmer Portal Login
+        </a>
+        <button type="button" class="portal-switch-btn active admin-portal" role="tab" aria-selected="true">
+          🛡️ Admin Portal Login
+        </button>
+      </div>
+
       <h1>Administrator Sign In</h1>
       <p class="auth-lead">Restricted access for authorized DairyMitra administrators only.</p>
 
       <div id="admin-login-alert" class="alert hidden" role="alert"></div>
 
       <form id="admin-login-form" novalidate>
+        <input type="hidden" name="portal" value="admin">
+
         <div class="form-group">
-          <label class="form-label" for="adm-mobile">Admin Mobile Number <span class="req">*</span></label>
-          <input id="adm-mobile" name="mobile" type="tel" class="form-control" placeholder="10-digit admin mobile" required>
+          <label class="form-label" for="adm-mobile">Admin Phone Number or Email <span class="req">*</span></label>
+          <input id="adm-mobile" name="identifier" type="text" class="form-control" placeholder="10-digit admin mobile or email" autocomplete="username" required>
         </div>
 
         <div class="form-group">
           <label class="form-label" for="adm-pass">Admin Password <span class="req">*</span></label>
-          <input id="adm-pass" name="password" type="password" class="form-control" placeholder="Enter admin password" required>
+          <div class="input-group-password">
+            <input id="adm-pass" name="password" type="password" class="form-control" placeholder="Enter admin password" autocomplete="current-password" required>
+            <button type="button" class="btn-toggle-password" data-toggle-for="adm-pass" aria-label="Show password" title="Toggle password visibility">👁️</button>
+          </div>
         </div>
 
-        <button type="submit" class="btn btn-primary btn-block btn-lg">Sign In to Admin Panel</button>
+        <button type="submit" class="btn btn-primary btn-block btn-lg" style="background:#0f172a; border-color:#0f172a;">Sign In to Admin Dashboard</button>
       </form>
 
       <div class="auth-divider"><span>OR</span></div>
@@ -49,7 +64,7 @@
       </section>
 
       <div class="auth-footer-links">
-        <a href="../login.html">&larr; Farmer Login</a>
+        <a href="../login.html">&larr; Switch to Farmer Portal Login</a>
       </div>
     </div>
   </div>

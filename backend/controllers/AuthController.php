@@ -261,13 +261,19 @@ class AuthController
 
     /**
      * POST /api/v1/auth/login
+     * Authenticates farmer or admin portal login depending on 'portal' parameter (defaults to 'farmer').
      */
     public function login(Request $request): void
     {
         $body = $request->body();
+        $identifier = (string) ($body['identifier'] ?? $body['mobile'] ?? $body['email'] ?? $body['phone'] ?? '');
+        $portal = strtolower(trim((string) ($body['portal'] ?? $body['role'] ?? 'farmer')));
+        if ($portal !== 'admin') {
+            $portal = 'farmer';
+        }
 
-        $validator = Validator::make($body, [
-            'mobile' => 'required|string|min_len:10|max_len:20',
+        $validator = Validator::make(array_merge($body, ['identifier' => $identifier]), [
+            'identifier' => 'required|string|min_len:3|max_len:150',
             'password' => 'required|string|min_len:1|max_len:72',
             'device_name' => 'nullable|string|max_len:100',
         ]);
@@ -278,12 +284,77 @@ class AuthController
         }
 
         $result = $this->authService->login(
-            (string) $body['mobile'],
+            $identifier,
             (string) $body['password'],
             $request->clientType(),
             isset($body['device_name']) ? (string) $body['device_name'] : null,
             $request->ip(),
-            $request->userAgent()
+            $request->userAgent(),
+            $portal
+        );
+        $this->emitResult($result);
+    }
+
+    /**
+     * POST /api/v1/admin/login
+     * Dedicated Administrator Portal login endpoint.
+     */
+    public function adminLogin(Request $request): void
+    {
+        $body = $request->body();
+        $identifier = (string) ($body['identifier'] ?? $body['mobile'] ?? $body['email'] ?? $body['phone'] ?? '');
+
+        $validator = Validator::make(array_merge($body, ['identifier' => $identifier]), [
+            'identifier' => 'required|string|min_len:3|max_len:150',
+            'password' => 'required|string|min_len:1|max_len:72',
+            'device_name' => 'nullable|string|max_len:100',
+        ]);
+
+        if ($validator->fails()) {
+            Response::validationError($validator->errors());
+            return;
+        }
+
+        $result = $this->authService->login(
+            $identifier,
+            (string) $body['password'],
+            $request->clientType(),
+            isset($body['device_name']) ? (string) $body['device_name'] : null,
+            $request->ip(),
+            $request->userAgent(),
+            'admin'
+        );
+        $this->emitResult($result);
+    }
+
+    /**
+     * POST /api/v1/auth/farmer/login
+     * Dedicated Farmer Portal login endpoint.
+     */
+    public function farmerLogin(Request $request): void
+    {
+        $body = $request->body();
+        $identifier = (string) ($body['identifier'] ?? $body['mobile'] ?? $body['email'] ?? $body['phone'] ?? '');
+
+        $validator = Validator::make(array_merge($body, ['identifier' => $identifier]), [
+            'identifier' => 'required|string|min_len:3|max_len:150',
+            'password' => 'required|string|min_len:1|max_len:72',
+            'device_name' => 'nullable|string|max_len:100',
+        ]);
+
+        if ($validator->fails()) {
+            Response::validationError($validator->errors());
+            return;
+        }
+
+        $result = $this->authService->login(
+            $identifier,
+            (string) $body['password'],
+            $request->clientType(),
+            isset($body['device_name']) ? (string) $body['device_name'] : null,
+            $request->ip(),
+            $request->userAgent(),
+            'farmer'
         );
         $this->emitResult($result);
     }

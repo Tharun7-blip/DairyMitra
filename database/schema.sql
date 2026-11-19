@@ -34,8 +34,8 @@ CREATE TABLE IF NOT EXISTS `users` (
     `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (`id`),
-    UNIQUE KEY `uq_users_mobile` (`mobile`),
-    UNIQUE KEY `uq_users_email` (`email`),
+    UNIQUE KEY `uq_users_mobile_role` (`mobile`, `role`),
+    UNIQUE KEY `uq_users_email_role` (`email`, `role`),
     KEY `idx_users_role_status` (`role`, `status`),
     KEY `idx_users_is_demo` (`is_demo`),
     KEY `idx_users_pending_email` (`pending_email`)

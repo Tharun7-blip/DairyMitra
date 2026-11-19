@@ -355,6 +355,7 @@ try {
     $resAdminLogin = $dispatch('POST', '/api/v1/auth/login', [
         'mobile' => $adminMobile,
         'password' => $adminPass,
+        'portal' => 'admin',
     ]);
     $adminToken = (string) ($resAdminLogin['body']['data']['token'] ?? '');
     $resAdminOk = $dispatch('GET', '/api/v1/admin/me', [], ['Authorization' => "Bearer {$adminToken}"]);

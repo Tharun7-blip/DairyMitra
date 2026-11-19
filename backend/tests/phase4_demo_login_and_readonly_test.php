@@ -274,7 +274,11 @@ try {
     $adminId = (int) $db->lastInsertId();
     $tempUserIds[] = $adminId;
 
-    $resAdminLogin = $dispatch('POST', '/api/v1/auth/login', ['mobile' => $adminMobile, 'password' => $adminPass]);
+    $resAdminLogin = $dispatch('POST', '/api/v1/auth/login', [
+        'mobile' => $adminMobile,
+        'password' => $adminPass,
+        'portal' => 'admin',
+    ]);
     $adminHeaders = ['Authorization' => 'Bearer ' . ($resAdminLogin['body']['data']['token'] ?? '')];
 
     $resDisableDemo = $dispatch('PUT', '/api/v1/admin/settings/demo-login', ['enabled' => false], $adminHeaders);

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Login — DairyMitra</title>
+  <title>Portal Login — DairyMitra</title>
   <link rel="stylesheet" href="assets/css/style.css">
   <link rel="stylesheet" href="assets/css/forms.css">
   <link rel="stylesheet" href="assets/css/responsive.css">
@@ -18,50 +18,116 @@
     </div>
 
     <div class="auth-card">
-      <h1>Farmer Login</h1>
-      <p class="auth-lead">Sign in with your registered mobile number and password.</p>
-
-      <div id="login-alert" class="alert hidden" role="alert"></div>
-      <div id="pending-verify-cta" class="hidden" style="margin-bottom:16px;">
-        <a href="verify-email.html" class="btn btn-secondary btn-sm btn-block">Go to Email OTP Verification</a>
+      <!-- Portal Selector Switch Tabs -->
+      <div class="portal-switch" role="tablist" aria-label="Select Login Portal">
+        <button type="button" id="tab-farmer-portal" class="portal-switch-btn active" role="tab" aria-selected="true" data-portal="farmer">
+          🌾 Farmer Portal Login
+        </button>
+        <button type="button" id="tab-admin-portal" class="portal-switch-btn" role="tab" aria-selected="false" data-portal="admin">
+          🛡️ Admin Portal Login
+        </button>
       </div>
 
-      <form id="login-form" novalidate>
-        <div class="form-group">
-          <label class="form-label" for="login-mobile">Mobile Number <span class="req">*</span></label>
-          <input id="login-mobile" name="mobile" type="tel" class="form-control" placeholder="10-digit Indian mobile number" autocomplete="tel" required>
-          <div class="field-error" data-error-for="mobile"></div>
+      <!-- ============================================================ -->
+      <!-- SECTION 1: Farmer Portal Login                               -->
+      <!-- ============================================================ -->
+      <div id="section-farmer-portal" class="portal-section">
+        <div style="margin-bottom:18px;">
+          <h1 style="margin:0 0 4px; font-size:1.45rem; color:var(--dm-green-950);">Farmer Portal Login</h1>
+          <p class="auth-lead" style="margin:0;">Sign in to access your farmer records and milk collection dashboard.</p>
         </div>
 
-        <div class="form-group">
-          <label class="form-label" for="login-password">Password <span class="req">*</span></label>
-          <input id="login-password" name="password" type="password" class="form-control" placeholder="Enter your password" autocomplete="current-password" required>
-          <div class="field-error" data-error-for="password"></div>
+        <div id="login-alert" class="alert hidden" role="alert"></div>
+        <div id="pending-verify-cta" class="hidden" style="margin-bottom:16px;">
+          <a href="verify-email.html" class="btn btn-secondary btn-sm btn-block">Go to Email OTP Verification</a>
         </div>
 
-        <div class="form-row-between">
-          <a href="forgot-password.html">Forgot Password?</a>
-          <a href="register.html">New farmer? Register Free</a>
+        <form id="login-form" novalidate>
+          <input type="hidden" name="portal" value="farmer">
+
+          <div class="form-group">
+            <label class="form-label" for="login-mobile">Phone Number or Email <span class="req">*</span></label>
+            <input id="login-mobile" name="mobile" type="text" class="form-control" placeholder="10-digit mobile number or email" autocomplete="username" required>
+            <div class="field-error" data-error-for="identifier"></div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="login-password">Password <span class="req">*</span></label>
+            <div class="input-group-password">
+              <input id="login-password" name="password" type="password" class="form-control" placeholder="Enter farmer password" autocomplete="current-password" required>
+              <button type="button" class="btn-toggle-password" data-toggle-for="login-password" aria-label="Show password" title="Toggle password visibility">👁️</button>
+            </div>
+            <div class="field-error" data-error-for="password"></div>
+          </div>
+
+          <div class="form-row-between">
+            <a href="forgot-password.html">Forgot Password?</a>
+            <a href="register.html">New farmer? Register Free</a>
+          </div>
+
+          <button type="submit" id="login-submit-btn" class="btn btn-primary btn-block btn-lg">Login to Farmer Dashboard</button>
+        </form>
+
+        <div class="auth-divider"><span>OR</span></div>
+
+        <section id="demo-section" class="demo-login-box" aria-labelledby="demo-heading">
+          <h2 id="demo-heading">
+            <span>Explore DairyMitra</span>
+            <span class="badge badge-amber">Read-Only Demo</span>
+          </h2>
+          <p>New to DairyMitra? Explore the farmer dashboard with sample Indian dairy collection data.</p>
+          <button type="button" id="demo-login-btn" class="btn btn-secondary btn-block">Continue as Demo Farmer</button>
+        </section>
+      </div>
+
+      <!-- ============================================================ -->
+      <!-- SECTION 2: Admin Portal Login                                -->
+      <!-- ============================================================ -->
+      <div id="section-admin-portal" class="portal-section hidden">
+        <div style="margin-bottom:18px;">
+          <h1 style="margin:0 0 4px; font-size:1.45rem; color:#0f172a;">Admin Portal Login</h1>
+          <p class="auth-lead" style="margin:0;">Restricted sign in for authorized DairyMitra platform administrators.</p>
         </div>
 
-        <button type="submit" id="login-submit-btn" class="btn btn-primary btn-block btn-lg">Login to DairyMitra</button>
-      </form>
+        <div id="admin-login-alert" class="alert hidden" role="alert"></div>
 
-      <div class="auth-divider"><span>OR</span></div>
+        <form id="admin-login-form" novalidate>
+          <input type="hidden" name="portal" value="admin">
 
-      <section id="demo-section" class="demo-login-box" aria-labelledby="demo-heading">
-        <h2 id="demo-heading">
-          <span>Explore DairyMitra</span>
-          <span class="badge badge-amber">Read-Only Demo</span>
-        </h2>
-        <p>New to DairyMitra? Explore the farmer dashboard or preview the platform admin console using our read-only demo accounts.</p>
-        <button type="button" id="demo-login-btn" class="btn btn-secondary btn-block" style="margin-bottom:10px;">Continue as Demo Farmer</button>
-        <button type="button" id="admin-demo-login-btn" class="btn btn-outline btn-block">Explore Admin Demo</button>
-      </section>
+          <div class="form-group">
+            <label class="form-label" for="adm-identifier">Phone Number or Email <span class="req">*</span></label>
+            <input id="adm-identifier" name="identifier" type="text" class="form-control" placeholder="10-digit admin mobile or email" autocomplete="username" required>
+            <div class="field-error" data-error-for="identifier"></div>
+          </div>
 
-      <div class="auth-footer-links" style="display:flex;justify-content:space-between;align-items:center;">
+          <div class="form-group">
+            <label class="form-label" for="adm-password">Password <span class="req">*</span></label>
+            <div class="input-group-password">
+              <input id="adm-password" name="password" type="password" class="form-control" placeholder="Enter admin password" autocomplete="current-password" required>
+              <button type="button" class="btn-toggle-password" data-toggle-for="adm-password" aria-label="Show password" title="Toggle password visibility">👁️</button>
+            </div>
+            <div class="field-error" data-error-for="password"></div>
+          </div>
+
+          <div style="margin-bottom:16px;"></div>
+
+          <button type="submit" id="admin-login-submit-btn" class="btn btn-primary btn-block btn-lg" style="background:#0f172a; border-color:#0f172a;">Sign In to Admin Dashboard</button>
+        </form>
+
+        <div class="auth-divider"><span>OR</span></div>
+
+        <section id="admin-demo-section" class="demo-login-box" aria-labelledby="admin-demo-heading">
+          <h2 id="admin-demo-heading">
+            <span>Explore DairyMitra Admin</span>
+            <span class="badge badge-amber">Read-Only Demo</span>
+          </h2>
+          <p>Discover how DairyMitra administrators monitor platform analytics and manage verification queues.</p>
+          <button type="button" id="admin-demo-login-btn" class="btn btn-outline btn-block">Explore Admin Demo</button>
+        </section>
+      </div>
+
+      <div class="auth-footer-links" style="display:flex; justify-content:center; align-items:center; margin-top:20px;">
         <a href="index.html">&larr; Back to Home</a>
-        <a href="admin/login.html">Admin Login &rarr;</a>
       </div>
     </div>
   </div>
