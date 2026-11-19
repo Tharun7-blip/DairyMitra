@@ -1,0 +1,260 @@
+/* ==========================================================================
+   DairyMitra — Forms, Auth Pages, OTP Inputs & Demo Login Section
+   ========================================================================== */
+
+.auth-page {
+  min-height: 100vh;
+  background: linear-gradient(155deg, var(--dm-green-50) 0%, var(--dm-slate-50) 55%, #ecfdf5 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 16px;
+}
+
+.auth-wrapper {
+  width: 100%;
+  max-width: 470px;
+}
+
+.auth-wrapper.auth-wide {
+  max-width: 540px;
+}
+
+.auth-top {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.auth-card {
+  background: var(--dm-white);
+  border: 1px solid var(--dm-slate-200);
+  border-radius: var(--dm-radius-lg);
+  box-shadow: var(--dm-shadow-md);
+  padding: 28px;
+}
+
+.auth-card h1 {
+  margin: 0 0 6px;
+  font-size: 1.45rem;
+  color: var(--dm-green-950);
+}
+
+.auth-card .auth-lead {
+  margin: 0 0 22px;
+  font-size: 0.93rem;
+  color: var(--dm-slate-600);
+}
+
+/* Form Elements */
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+
+.form-grid .full-span {
+  grid-column: 1 / -1;
+}
+
+.form-group {
+  margin-bottom: 16px;
+}
+
+.form-grid .form-group {
+  margin-bottom: 0;
+}
+
+.form-label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--dm-slate-700);
+}
+
+.form-label .req {
+  color: var(--dm-red-600);
+}
+
+.form-control,
+.form-select,
+.form-textarea {
+  width: 100%;
+  padding: 10px 13px;
+  min-height: 44px;
+  font-family: inherit;
+  font-size: 0.96rem;
+  color: var(--dm-slate-900);
+  background: var(--dm-white);
+  border: 1px solid var(--dm-slate-300);
+  border-radius: var(--dm-radius-sm);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.form-textarea {
+  min-height: 82px;
+  resize: vertical;
+}
+
+.form-control:focus,
+.form-select:focus,
+.form-textarea:focus {
+  outline: none;
+  border-color: var(--dm-green-600);
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.16);
+}
+
+.form-control:disabled,
+.form-select:disabled,
+.form-textarea:disabled {
+  background: var(--dm-slate-100);
+  color: var(--dm-slate-500);
+  cursor: not-allowed;
+}
+
+.form-control.is-invalid,
+.form-select.is-invalid {
+  border-color: var(--dm-red-600);
+}
+
+.field-error {
+  margin-top: 5px;
+  font-size: 0.82rem;
+  color: var(--dm-red-600);
+  min-height: 1em;
+}
+
+.field-hint {
+  margin-top: 4px;
+  font-size: 0.82rem;
+  color: var(--dm-slate-500);
+}
+
+.form-row-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  font-size: 0.88rem;
+}
+
+/* OR Divider */
+.auth-divider {
+  display: flex;
+  align-items: center;
+  text-align: center;
+  margin: 22px 0;
+  color: var(--dm-slate-500);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: "";
+  flex: 1;
+  border-bottom: 1px solid var(--dm-slate-200);
+}
+
+.auth-divider span {
+  padding: 0 12px;
+}
+
+/* Visually Separate Demo Login Card */
+.demo-login-box {
+  background: linear-gradient(135deg, var(--dm-green-50) 0%, var(--dm-amber-50) 100%);
+  border: 1.5px solid #bbf7d0;
+  border-radius: var(--dm-radius-md);
+  padding: 18px;
+}
+
+.demo-login-box h2 {
+  margin: 0 0 6px;
+  font-size: 1.05rem;
+  color: var(--dm-green-900);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.demo-login-box p {
+  margin: 0 0 14px;
+  font-size: 0.88rem;
+  color: var(--dm-slate-700);
+}
+
+/* OTP Input & Countdown */
+.otp-input {
+  text-align: center;
+  font-size: 1.65rem;
+  font-weight: 800;
+  letter-spacing: 10px;
+  font-family: "Courier New", Courier, monospace;
+  min-height: 54px;
+}
+
+.otp-meta-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 10px 14px;
+  background: var(--dm-green-50);
+  border: 1px solid var(--dm-green-100);
+  border-radius: var(--dm-radius-sm);
+  font-size: 0.86rem;
+  color: var(--dm-green-900);
+  margin-bottom: 16px;
+}
+
+.masked-email-pill {
+  display: inline-block;
+  padding: 6px 12px;
+  background: var(--dm-slate-100);
+  border-radius: var(--dm-radius-sm);
+  font-weight: 700;
+  color: var(--dm-slate-900);
+  margin: 4px 0 16px;
+  word-break: break-all;
+}
+
+/* Live Calculated Total Preview */
+.calc-summary-box {
+  background: var(--dm-green-50);
+  border: 1px solid var(--dm-green-100);
+  border-radius: var(--dm-radius-sm);
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 14px 0;
+}
+
+.calc-summary-box span {
+  font-size: 0.9rem;
+  color: var(--dm-green-900);
+  font-weight: 600;
+}
+
+.calc-summary-box strong {
+  font-size: 1.35rem;
+  color: var(--dm-green-800);
+}
+
+.auth-footer-links {
+  text-align: center;
+  margin-top: 18px;
+  font-size: 0.9rem;
+  color: var(--dm-slate-600);
+}
+
+.inline-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}

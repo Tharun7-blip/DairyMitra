@@ -1,0 +1,16 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Composer dependencies & local phar
+/vendor/
+/composer.phar
+
+# Uploads & logs
+/public/uploads/profiles/*
+!/public/uploads/profiles/.gitkeep
+/public/uploads/slips/*
+!/public/uploads/slips/.gitkeep
+/storage/logs/*
+!/storage/logs/.gitkeep

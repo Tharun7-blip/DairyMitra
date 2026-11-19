@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notifications — DairyMitra</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/dashboard.css">
+  <link rel="stylesheet" href="assets/css/forms.css">
+  <link rel="stylesheet" href="assets/css/responsive.css">
+</head>
+<body data-page="notifications">
+  <div class="app-shell">
+    <aside id="dm-sidebar" class="app-sidebar"></aside>
+    <div id="dm-sidebar-backdrop" class="sidebar-backdrop"></div>
+
+    <div class="app-main">
+      <div id="dm-demo-banner-host"></div>
+      <header id="dm-topbar" class="app-topbar"></header>
+
+      <main class="app-content">
+        <div id="notif-alert" class="alert hidden" role="alert"></div>
+        <div data-demo-notice-slot="true" class="hidden"></div>
+
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Account &amp; Dairy Alerts (<span id="notif-unread-count">0</span> unread)</h2>
+              <p class="card-subtitle">Real-time notifications saved on your DairyMitra account.</p>
+            </div>
+            <button type="button" id="notif-mark-all-btn" class="btn btn-outline btn-sm" data-requires-write="true">Mark All as Read</button>
+          </div>
+
+          <div id="notifications-list"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/notifications.js"></script>
+</body>
+</html>

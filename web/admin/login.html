@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Administrator Login — DairyMitra</title>
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/css/forms.css">
+  <link rel="stylesheet" href="../assets/css/responsive.css">
+</head>
+<body class="auth-page">
+  <div class="auth-wrapper">
+    <div class="auth-top">
+      <a href="../index.html" class="dm-brand">
+        <span class="dm-brand-mark">DM</span>
+        <span>DairyMitra Admin</span>
+      </a>
+    </div>
+
+    <div class="auth-card">
+      <h1>Administrator Sign In</h1>
+      <p class="auth-lead">Restricted access for authorized DairyMitra administrators only.</p>
+
+      <div id="admin-login-alert" class="alert hidden" role="alert"></div>
+
+      <form id="admin-login-form" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="adm-mobile">Admin Mobile Number <span class="req">*</span></label>
+          <input id="adm-mobile" name="mobile" type="tel" class="form-control" placeholder="10-digit admin mobile" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="adm-pass">Admin Password <span class="req">*</span></label>
+          <input id="adm-pass" name="password" type="password" class="form-control" placeholder="Enter admin password" required>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block btn-lg">Sign In to Admin Panel</button>
+      </form>
+
+      <div class="auth-divider"><span>OR</span></div>
+
+      <section id="admin-demo-section" class="demo-login-box" aria-labelledby="admin-demo-heading">
+        <h2 id="admin-demo-heading">
+          <span>Explore DairyMitra Admin</span>
+          <span class="badge badge-amber">Read-Only Demo</span>
+        </h2>
+        <p>Discover how DairyMitra administrators monitor and manage the platform.</p>
+        <button type="button" id="admin-demo-login-btn" class="btn btn-secondary btn-block">Explore Admin Demo</button>
+      </section>
+
+      <div class="auth-footer-links">
+        <a href="../login.html">&larr; Farmer Login</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="../assets/js/config.js"></script>
+  <script src="../assets/js/api.js"></script>
+  <script src="../assets/js/admin.js"></script>
+  <script>document.addEventListener('DOMContentLoaded', DM_ADMIN.initAdminLogin);</script>
+</body>
+</html>

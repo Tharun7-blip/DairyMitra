@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Subscription Plans — DairyMitra</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/dashboard.css">
+  <link rel="stylesheet" href="assets/css/forms.css">
+  <link rel="stylesheet" href="assets/css/responsive.css">
+</head>
+<body data-page="subscription">
+  <div class="app-shell">
+    <aside id="dm-sidebar" class="app-sidebar"></aside>
+    <div id="dm-sidebar-backdrop" class="sidebar-backdrop"></div>
+
+    <div class="app-main">
+      <div id="dm-demo-banner-host"></div>
+      <header id="dm-topbar" class="app-topbar"></header>
+
+      <main class="app-content">
+        <div id="sub-alert" class="alert hidden" role="alert"></div>
+        <div data-demo-notice-slot="true" class="hidden"></div>
+
+        <!-- Current Subscription Status -->
+        <section class="kpi-grid" style="grid-template-columns:repeat(3,1fr);">
+          <div class="kpi-card kpi-highlight">
+            <div class="kpi-label">Active Plan</div>
+            <div id="sub-current-plan" class="kpi-value">Free Plan</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Subscription Status</div>
+            <div id="sub-current-status" class="kpi-value">ACTIVE</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Validity / Expiry</div>
+            <div id="sub-current-expiry" class="kpi-value" style="font-size:1.15rem;">No expiry</div>
+          </div>
+        </section>
+
+        <!-- Available Plans -->
+        <section style="margin-bottom:24px;">
+          <h2 class="card-title" style="margin-bottom:14px;">Available DairyMitra Plans</h2>
+          <div id="subscription-plans-grid" class="grid-3"></div>
+        </section>
+
+        <!-- Submitted Payment Requests (Manual UPI / Bank Transfer) -->
+        <section class="card" style="margin-bottom:24px;">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">My Payment Requests (UPI &amp; Bank Transfer)</h2>
+              <p class="card-subtitle">Track the admin verification and activation status of your submitted payment receipts.</p>
+            </div>
+            <button id="btn-refresh-requests" type="button" class="btn btn-outline btn-sm">Refresh Status</button>
+          </div>
+          <div class="table-wrap">
+            <table class="dm-table">
+              <thead>
+                <tr>
+                  <th>Submitted Date</th>
+                  <th>Plan</th>
+                  <th>Method</th>
+                  <th>UTR / Reference</th>
+                  <th class="num">Amount (₹)</th>
+                  <th>Verification Status</th>
+                  <th>Details / Notes</th>
+                </tr>
+              </thead>
+              <tbody id="payment-requests-tbody">
+                <tr>
+                  <td colspan="7" style="text-align:center; padding:24px; color:#64748b;">No payment requests submitted yet.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Payment History -->
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Verified Payment History</h2>
+              <p class="card-subtitle">Subscriptions activate only through verified server-side payment records.</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="dm-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Plan</th>
+                  <th>Order Reference</th>
+                  <th class="num">Amount (₹)</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="payments-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Manual UPI / Bank Transfer Payment Modal -->
+  <div id="payment-modal" class="dm-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pm-title">
+    <div class="dm-modal-dialog dm-modal-dialog-lg">
+      <div class="dm-modal-header">
+        <h3 id="pm-title" class="dm-modal-title">Complete Subscription Payment</h3>
+        <button id="btn-close-payment-modal" type="button" class="dm-modal-close" aria-label="Close modal">&times;</button>
+      </div>
+
+      <div class="dm-modal-body">
+        <div id="pm-alert" class="alert hidden" role="alert"></div>
+
+        <!-- Selected Plan Banner -->
+        <div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:8px; padding:14px 18px; margin-bottom:18px; display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <div style="font-size:0.85rem; color:#166534; font-weight:600; text-transform:uppercase;">Selected Plan</div>
+            <div id="pm-plan-name" style="font-size:1.2rem; font-weight:700; color:#14532d;">Premium Monthly</div>
+            <div id="pm-plan-duration" style="font-size:0.85rem; color:#4b5563;">30 Days Full Access</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:0.85rem; color:#166534; font-weight:600;">Payable Amount</div>
+            <div id="pm-plan-price" style="font-size:1.45rem; font-weight:800; color:#15803d;">₹149</div>
+          </div>
+        </div>
+
+        <!-- Payment Method Tabs -->
+        <div class="dm-tabs">
+          <button type="button" class="dm-tab-btn active" data-tab="tab-upi">UPI Payment (QR / ID)</button>
+          <button type="button" class="dm-tab-btn" data-tab="tab-bank">Bank Account Transfer</button>
+        </div>
+
+        <!-- Tab 1: UPI Payment Details -->
+        <div id="tab-upi" class="dm-tab-pane active">
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:18px; align-items:center; margin-bottom:18px;">
+            <div style="text-align:center; padding:12px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px;">
+              <div id="pm-qr-container" style="min-height:160px; display:flex; align-items:center; justify-content:center;">
+                <!-- QR Code image injected by JS or fallback QR graphic -->
+                <img id="pm-qr-image" src="" alt="DairyMitra UPI QR" style="max-width:160px; height:auto; display:none; border-radius:6px;">
+                <div id="pm-qr-placeholder" style="padding:16px; color:#64748b; font-size:0.85rem;">
+                  <div style="font-size:2rem; margin-bottom:6px;">📱</div>
+                  Scan using Google Pay, PhonePe, Paytm, or BHIM
+                </div>
+              </div>
+              <div style="font-size:0.78rem; color:#64748b; margin-top:6px;">Scan with any UPI App</div>
+            </div>
+
+            <div>
+              <div class="form-group" style="margin-bottom:12px;">
+                <label class="form-label" style="font-size:0.85rem; margin-bottom:4px;">UPI ID</label>
+                <div style="display:flex; gap:6px;">
+                  <input id="pm-upi-id" type="text" class="form-control" value="dairymitra@upi" readonly style="background:#f1f5f9; font-weight:600;">
+                  <button id="btn-copy-upi" type="button" class="btn btn-outline btn-sm">Copy</button>
+                </div>
+              </div>
+
+              <a id="pm-upi-intent-link" href="#" class="btn btn-outline btn-block btn-sm" style="margin-bottom:8px;">
+                Open UPI App on Phone
+              </a>
+              <div style="font-size:0.78rem; color:#64748b; line-height:1.4;">
+                Works with BHIM, GPay, PhonePe, and Paytm.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Bank Transfer Details -->
+        <div id="tab-bank" class="dm-tab-pane">
+          <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:16px; margin-bottom:18px; display:grid; grid-template-columns:1fr 1fr; gap:12px; font-size:0.9rem;">
+            <div>
+              <div style="font-size:0.75rem; color:#64748b; text-transform:uppercase; font-weight:600;">Account Holder</div>
+              <div id="pm-bank-holder" style="font-weight:700; color:#1e293b;">DairyMitra Pvt Ltd</div>
+            </div>
+            <div>
+              <div style="font-size:0.75rem; color:#64748b; text-transform:uppercase; font-weight:600;">Bank Name</div>
+              <div id="pm-bank-name" style="font-weight:700; color:#1e293b;">State Bank of India</div>
+            </div>
+            <div>
+              <div style="font-size:0.75rem; color:#64748b; text-transform:uppercase; font-weight:600;">Account Number</div>
+              <div id="pm-bank-acc" style="font-weight:700; color:#1e293b; font-family:monospace;">123456789012</div>
+            </div>
+            <div>
+              <div style="font-size:0.75rem; color:#64748b; text-transform:uppercase; font-weight:600;">IFSC Code</div>
+              <div id="pm-bank-ifsc" style="font-weight:700; color:#1e293b; font-family:monospace;">SBIN0001234</div>
+            </div>
+          </div>
+          <button id="btn-copy-bank" type="button" class="btn btn-outline btn-sm" style="margin-bottom:14px;">Copy Bank Account Details</button>
+        </div>
+
+        <!-- Instructions Alert -->
+        <div class="alert alert-info" style="margin-bottom:18px; font-size:0.86rem; line-height:1.45;">
+          <strong>Instructions:</strong> After completing your payment, upload the transaction screenshot and enter your UTR number. Your subscription will be activated after admin verification.
+        </div>
+
+        <!-- Payment Proof Form -->
+        <form id="manual-payment-form" novalidate>
+          <input type="hidden" id="mp-plan-code" name="plan_code" value="">
+          <input type="hidden" id="mp-method" name="payment_method" value="upi">
+          <input type="hidden" id="mp-amount" name="amount" value="0">
+
+          <div class="form-group" style="margin-bottom:14px;">
+            <label class="form-label" for="mp-utr">UTR / Transaction Reference Number *</label>
+            <input id="mp-utr" name="utr_number" type="text" class="form-control" placeholder="12-digit UPI UTR or bank reference number" required maxlength="50" autocomplete="off">
+            <span class="form-hint">Found in your payment app under "UPI Ref No" or "Transaction ID".</span>
+          </div>
+
+          <div class="form-group" style="margin-bottom:14px;">
+            <label class="form-label" for="mp-screenshot">Payment Screenshot / Receipt *</label>
+            <input id="mp-screenshot" name="payment_screenshot" type="file" class="form-control" accept="image/jpeg,image/png,image/webp" required>
+            <span class="form-hint">Upload JPG, PNG, or WEBP (max 5 MB).</span>
+            <div id="mp-preview-wrap" style="margin-top:10px; display:none;">
+              <img id="mp-preview-img" src="" alt="Screenshot Preview" style="max-height:140px; border-radius:6px; border:1px solid #cbd5e1;">
+            </div>
+          </div>
+
+          <div class="dm-modal-footer" style="padding:14px 0 0; margin-top:16px;">
+            <button type="button" id="btn-cancel-payment" class="btn btn-outline">Cancel</button>
+            <button type="submit" id="btn-submit-manual-payment" class="btn btn-primary">Submit Payment Request</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/notifications.js"></script>
+</body>
+</html>

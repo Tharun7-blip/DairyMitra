@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard — DairyMitra</title>
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+  <link rel="stylesheet" href="../assets/css/forms.css">
+  <link rel="stylesheet" href="../assets/css/responsive.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside id="admin-sidebar" class="app-sidebar"></aside>
+    <div id="admin-backdrop" class="sidebar-backdrop"></div>
+
+    <div class="app-main">
+      <header id="admin-topbar" class="app-topbar"></header>
+
+      <main class="app-content">
+        <div id="admin-dash-alert" class="alert hidden" role="alert"></div>
+
+        <!-- Platform KPIs -->
+        <section class="kpi-grid">
+          <div class="kpi-card kpi-highlight">
+            <div class="kpi-label">Registered Farmers</div>
+            <div id="adm-total-farmers" class="kpi-value">0</div>
+            <div id="adm-verified-farmers" class="kpi-sub">0 verified · 0 pending</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Active Premium Plans</div>
+            <div id="adm-active-premium" class="kpi-value">0</div>
+            <div id="adm-free-farmers" class="kpi-sub">0 on Free plan</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Verified Revenue</div>
+            <div id="adm-revenue" class="kpi-value">₹0.00</div>
+            <div id="adm-payments-meta" class="kpi-sub">0 verified payments</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Platform Milk Volume</div>
+            <div id="adm-total-milk" class="kpi-value">0.00 L</div>
+            <div id="adm-milk-meta" class="kpi-sub">0 entries</div>
+          </div>
+        </section>
+
+        <!-- Demo Governance & System Announcement -->
+        <section class="split-grid">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Demo Account Governance</h2>
+                <p class="card-subtitle">Independently enable or disable Farmer Demo and Admin Demo access.</p>
+              </div>
+            </div>
+
+            <div style="border-bottom:1px solid var(--dm-slate-200);padding-bottom:14px;margin-bottom:14px;">
+              <div class="inline-actions" style="justify-content:space-between;margin-bottom:8px;">
+                <div>
+                  <strong>Farmer Demo Login</strong>
+                  <div id="adm-farmer-demo-sessions" class="card-subtitle">0 active farmer demo session(s)</div>
+                </div>
+                <span id="demo-status-badge" class="badge badge-green">ENABLED</span>
+              </div>
+              <button type="button" id="demo-toggle-btn" class="btn btn-danger btn-sm">Disable Farmer Demo Login</button>
+            </div>
+
+            <div>
+              <div class="inline-actions" style="justify-content:space-between;margin-bottom:8px;">
+                <div>
+                  <strong>Admin Demo Login</strong>
+                  <div id="adm-admin-demo-sessions" class="card-subtitle">0 active admin demo session(s)</div>
+                </div>
+                <span id="admin-demo-status-badge" class="badge badge-green">ENABLED</span>
+              </div>
+              <button type="button" id="admin-demo-toggle-btn" class="btn btn-danger btn-sm">Disable Admin Demo Login</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Send System Announcement</h2>
+                <p class="card-subtitle">Broadcast important notices to farmer notifications.</p>
+              </div>
+            </div>
+            <div id="broadcast-alert" class="alert hidden" role="alert"></div>
+            <form id="broadcast-form">
+              <div class="form-group">
+                <label class="form-label" for="bc-target">Audience</label>
+                <select id="bc-target" name="target" class="form-select">
+                  <option value="all_farmers">All Registered Farmers</option>
+                  <option value="verified_farmers">Verified Active Farmers Only</option>
+                  <option value="premium_farmers">Premium Subscribers Only</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="bc-title">Announcement Title *</label>
+                <input id="bc-title" name="title" type="text" class="form-control" placeholder="e.g., Monsoon Dairy Rate Update" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="bc-msg">Message *</label>
+                <textarea id="bc-msg" name="message" class="form-textarea" placeholder="Write clear message for farmers..." required></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary btn-sm">Send Announcement</button>
+            </form>
+          </div>
+        </section>
+
+        <!-- Recent Farmers -->
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">Recent Farmer Registrations</h2>
+            <a href="farmers.html" class="btn btn-outline btn-sm">Manage All Farmers</a>
+          </div>
+          <div class="table-wrap">
+            <table class="dm-table">
+              <thead>
+                <tr>
+                  <th>Farmer</th>
+                  <th>Mobile</th>
+                  <th>Email</th>
+                  <th>Email Status</th>
+                  <th>Account</th>
+                  <th>Registered</th>
+                </tr>
+              </thead>
+              <tbody id="adm-recent-farmers-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="../assets/js/config.js"></script>
+  <script src="../assets/js/api.js"></script>
+  <script src="../assets/js/admin.js"></script>
+  <script>document.addEventListener('DOMContentLoaded', DM_ADMIN.initAdminDashboard);</script>
+</body>
+</html>

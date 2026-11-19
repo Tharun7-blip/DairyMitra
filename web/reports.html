@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reports &amp; Analytics — DairyMitra</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/dashboard.css">
+  <link rel="stylesheet" href="assets/css/forms.css">
+  <link rel="stylesheet" href="assets/css/responsive.css">
+</head>
+<body data-page="reports">
+  <div class="app-shell">
+    <aside id="dm-sidebar" class="app-sidebar"></aside>
+    <div id="dm-sidebar-backdrop" class="sidebar-backdrop"></div>
+
+    <div class="app-main">
+      <div id="dm-demo-banner-host"></div>
+      <header id="dm-topbar" class="app-topbar"></header>
+
+      <main class="app-content">
+        <div id="report-alert" class="alert hidden" role="alert"></div>
+
+        <!-- Period Selector & Export -->
+        <section class="card" style="margin-bottom:20px;">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Dairy Performance Reports</h2>
+              <p class="card-subtitle">Active Period: <strong id="rep-period-label">-</strong></p>
+            </div>
+            <button type="button" id="report-export-csv-btn" class="btn btn-primary btn-sm">Export CSV</button>
+          </div>
+
+          <div class="tab-bar" role="tablist">
+            <button type="button" class="tab-btn" data-report-tab="daily">Daily Report</button>
+            <button type="button" class="tab-btn" data-report-tab="weekly">Weekly Report (7 Days)</button>
+            <button type="button" class="tab-btn active" data-report-tab="monthly">Monthly Report</button>
+          </div>
+
+          <div class="filter-bar">
+            <div id="report-date-wrap" class="form-group hidden" style="max-width:220px;">
+              <label class="form-label" for="report-date-input">Select Date</label>
+              <input id="report-date-input" type="date" class="form-control">
+            </div>
+            <div id="report-month-wrap" class="form-group" style="max-width:220px;">
+              <label class="form-label" for="report-month-input">Select Month</label>
+              <input id="report-month-input" type="month" class="form-control">
+            </div>
+            <button type="button" id="report-apply-btn" class="btn btn-secondary btn-sm">Generate Report</button>
+          </div>
+        </section>
+
+        <!-- Summary KPI Cards -->
+        <section class="kpi-grid">
+          <div class="kpi-card kpi-highlight">
+            <div class="kpi-label">Milk Collected</div>
+            <div id="rep-total-litres" class="kpi-value">0.00 L</div>
+            <div id="rep-morning-evening" class="kpi-sub">Morning 0 L · Evening 0 L</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Total Milk Income</div>
+            <div id="rep-total-income" class="kpi-value">₹0.00</div>
+            <div id="rep-avg-rate" class="kpi-sub">Avg rate ₹0.00/L</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Total Expenses</div>
+            <div id="rep-total-expenses" class="kpi-value">₹0.00</div>
+            <div id="rep-expense-count" class="kpi-sub">0 expense entries</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Net Profit / Balance</div>
+            <div id="rep-net-profit" class="kpi-value">₹0.00</div>
+            <div id="rep-quality" class="kpi-sub">Avg Fat 0% · SNF 0%</div>
+          </div>
+        </section>
+
+        <!-- Breakdown Tables & Category Chart -->
+        <section class="dashboard-grid">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Day-by-Day Milk &amp; Income Breakdown</h2>
+            </div>
+            <div class="table-wrap">
+              <table class="dm-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th class="num">Morning (L)</th>
+                    <th class="num">Evening (L)</th>
+                    <th class="num">Total (L)</th>
+                    <th class="num">Income (₹)</th>
+                  </tr>
+                </thead>
+                <tbody id="rep-daily-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Expenses by Category</h2>
+            </div>
+            <div id="rep-expense-cats" class="bar-list"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/reports.js"></script>
+</body>
+</html>

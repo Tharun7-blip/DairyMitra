@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login — DairyMitra</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/forms.css">
+  <link rel="stylesheet" href="assets/css/responsive.css">
+</head>
+<body class="auth-page">
+  <div class="auth-wrapper">
+    <div class="auth-top">
+      <a href="index.html" class="dm-brand">
+        <span class="dm-brand-mark">DM</span>
+        <span>DairyMitra</span>
+      </a>
+    </div>
+
+    <div class="auth-card">
+      <h1>Farmer Login</h1>
+      <p class="auth-lead">Sign in with your registered mobile number and password.</p>
+
+      <div id="login-alert" class="alert hidden" role="alert"></div>
+      <div id="pending-verify-cta" class="hidden" style="margin-bottom:16px;">
+        <a href="verify-email.html" class="btn btn-secondary btn-sm btn-block">Go to Email OTP Verification</a>
+      </div>
+
+      <form id="login-form" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="login-mobile">Mobile Number <span class="req">*</span></label>
+          <input id="login-mobile" name="mobile" type="tel" class="form-control" placeholder="10-digit Indian mobile number" autocomplete="tel" required>
+          <div class="field-error" data-error-for="mobile"></div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="login-password">Password <span class="req">*</span></label>
+          <input id="login-password" name="password" type="password" class="form-control" placeholder="Enter your password" autocomplete="current-password" required>
+          <div class="field-error" data-error-for="password"></div>
+        </div>
+
+        <div class="form-row-between">
+          <a href="forgot-password.html">Forgot Password?</a>
+          <a href="register.html">New farmer? Register Free</a>
+        </div>
+
+        <button type="submit" id="login-submit-btn" class="btn btn-primary btn-block btn-lg">Login to DairyMitra</button>
+      </form>
+
+      <div class="auth-divider"><span>OR</span></div>
+
+      <section id="demo-section" class="demo-login-box" aria-labelledby="demo-heading">
+        <h2 id="demo-heading">
+          <span>Explore DairyMitra</span>
+          <span class="badge badge-amber">Read-Only Demo</span>
+        </h2>
+        <p>New to DairyMitra? Explore the farmer dashboard or preview the platform admin console using our read-only demo accounts.</p>
+        <button type="button" id="demo-login-btn" class="btn btn-secondary btn-block" style="margin-bottom:10px;">Continue as Demo Farmer</button>
+        <button type="button" id="admin-demo-login-btn" class="btn btn-outline btn-block">Explore Admin Demo</button>
+      </section>
+
+      <div class="auth-footer-links" style="display:flex;justify-content:space-between;align-items:center;">
+        <a href="index.html">&larr; Back to Home</a>
+        <a href="admin/login.html">Admin Login &rarr;</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script>document.addEventListener('DOMContentLoaded', DM_APP.initLoginPage);</script>
+</body>
+</html>

@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Farmer Dashboard — DairyMitra</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/dashboard.css">
+  <link rel="stylesheet" href="assets/css/forms.css">
+  <link rel="stylesheet" href="assets/css/responsive.css">
+</head>
+<body data-page="dashboard">
+  <div class="app-shell">
+    <aside id="dm-sidebar" class="app-sidebar"></aside>
+    <div id="dm-sidebar-backdrop" class="sidebar-backdrop"></div>
+
+    <div class="app-main">
+      <div id="dm-demo-banner-host"></div>
+      <header id="dm-topbar" class="app-topbar"></header>
+
+      <main class="app-content">
+        <div id="dashboard-alert" class="alert hidden" role="alert"></div>
+
+        <div id="dashboard-loading" class="loading-state">
+          <div class="spinner"></div>
+          <p>Loading your live dairy dashboard from MySQL...</p>
+        </div>
+
+        <div id="dashboard-content" class="hidden">
+          <!-- Primary KPI Cards -->
+          <section class="kpi-grid" aria-label="Key Dairy Metrics">
+            <div class="kpi-card kpi-highlight">
+              <div class="kpi-label">Total Milk Collected</div>
+              <div id="kpi-total-milk" class="kpi-value">0.00 L</div>
+              <div id="kpi-avg-quality" class="kpi-sub">Avg Fat 0.0% · SNF 0.0%</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Today's Milk Collection</div>
+              <div id="kpi-today-milk" class="kpi-value">0.00 L</div>
+              <div id="kpi-today-income" class="kpi-sub">Today: ₹0.00</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Monthly Milk &amp; Income</div>
+              <div id="kpi-monthly-income" class="kpi-value">₹0.00</div>
+              <div id="kpi-monthly-milk" class="kpi-sub">0.00 L this month</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Total Expenses</div>
+              <div id="kpi-total-expenses" class="kpi-value">₹0.00</div>
+              <div id="kpi-monthly-expenses" class="kpi-sub">This month: ₹0.00</div>
+            </div>
+          </section>
+
+          <!-- Secondary Summary Row -->
+          <section class="kpi-grid" aria-label="Session and Subscription Summary">
+            <div class="kpi-card">
+              <div class="kpi-label">Morning Collection</div>
+              <div id="kpi-morning-milk" class="kpi-value">0.00 L</div>
+              <div class="kpi-sub">All morning sessions</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Evening Collection</div>
+              <div id="kpi-evening-milk" class="kpi-value">0.00 L</div>
+              <div class="kpi-sub">All evening sessions</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Monthly Net Profit</div>
+              <div id="kpi-monthly-profit" class="kpi-value">₹0.00</div>
+              <div class="kpi-sub">Monthly income minus expenses</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Current Subscription</div>
+              <div id="kpi-sub-name" class="kpi-value" style="font-size:1.2rem;">Free Plan</div>
+              <div id="kpi-sub-meta" class="kpi-sub">Manual slips FREE</div>
+            </div>
+          </section>
+
+          <!-- Charts Row -->
+          <section class="split-grid">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Morning vs Evening Milk Comparison</h2>
+                  <p class="card-subtitle">Total litres across sessions</p>
+                </div>
+                <a href="reports.html" class="btn btn-outline btn-sm">Full Reports</a>
+              </div>
+              <div id="session-comparison-bars" class="bar-list"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Monthly Expenses by Category</h2>
+                  <p class="card-subtitle">Spending breakdown in ₹ INR</p>
+                </div>
+                <a href="expenses.html" class="btn btn-outline btn-sm">Manage Expenses</a>
+              </div>
+              <div id="expense-category-bars" class="bar-list"></div>
+            </div>
+          </section>
+
+          <!-- Recent Milk Records & Recent Notifications -->
+          <section class="dashboard-grid">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Recent Milk Records</h2>
+                  <p class="card-subtitle">Latest morning and evening dairy entries</p>
+                </div>
+                <div class="inline-actions">
+                  <a href="milk-records.html" class="btn btn-primary btn-sm">Open Milk Records</a>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="dm-table">
+                  <thead>
+                    <tr>
+                      <th>Date</th>
+                      <th>Session</th>
+                      <th class="num">Qty (L)</th>
+                      <th class="num">Fat / SNF</th>
+                      <th class="num">Rate (₹/L)</th>
+                      <th class="num">Amount (₹)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="recent-milk-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Recent Notifications</h2>
+                  <p class="card-subtitle">Account and dairy updates</p>
+                </div>
+                <a href="notifications.html" class="btn btn-outline btn-sm">View All</a>
+              </div>
+              <div id="recent-notifications-list"></div>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/dashboard.js"></script>
+</body>
+</html>

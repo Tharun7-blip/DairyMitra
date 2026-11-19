@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Profile — DairyMitra</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/dashboard.css">
+  <link rel="stylesheet" href="assets/css/forms.css">
+  <link rel="stylesheet" href="assets/css/responsive.css">
+</head>
+<body data-page="profile">
+  <div class="app-shell">
+    <aside id="dm-sidebar" class="app-sidebar"></aside>
+    <div id="dm-sidebar-backdrop" class="sidebar-backdrop"></div>
+
+    <div class="app-main">
+      <div id="dm-demo-banner-host"></div>
+      <header id="dm-topbar" class="app-topbar"></header>
+
+      <main class="app-content">
+        <div id="profile-alert" class="alert hidden" role="alert"></div>
+        <div data-demo-notice-slot="true" class="hidden"></div>
+
+        <!-- Account Identity Summary -->
+        <section class="kpi-grid" style="grid-template-columns:repeat(3,1fr);">
+          <div class="kpi-card">
+            <div class="kpi-label">Farmer Code</div>
+            <div id="profile-code-display" class="kpi-value" style="font-size:1.25rem;">-</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Registered Mobile</div>
+            <div id="profile-mobile-display" class="kpi-value" style="font-size:1.25rem;">-</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Email &amp; Verification Status</div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px;">
+              <strong id="profile-email-display" style="font-size:0.95rem;word-break:break-all;">-</strong>
+              <span id="profile-email-badge" class="badge badge-slate">-</span>
+            </div>
+          </div>
+        </section>
+
+        <div class="split-grid">
+          <!-- Farmer Profile Update Form -->
+          <section class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Farmer &amp; Dairy Details</h2>
+                <p class="card-subtitle">Keep your dairy profile and default milk rate updated.</p>
+              </div>
+            </div>
+
+            <form id="profile-form" data-requires-write="true" novalidate>
+              <div class="form-grid">
+                <div class="form-group full-span">
+                  <label class="form-label" for="p-name">Full Name <span class="req">*</span></label>
+                  <input id="p-name" name="full_name" type="text" class="form-control" required>
+                  <div class="field-error" data-error-for="full_name"></div>
+                </div>
+                <div class="form-group full-span">
+                  <label class="form-label" for="p-dairy">Dairy Society / Farm Name</label>
+                  <input id="p-dairy" name="dairy_name" type="text" class="form-control">
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="p-village">Village</label>
+                  <input id="p-village" name="village" type="text" class="form-control">
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="p-taluka">Taluka</label>
+                  <input id="p-taluka" name="taluka" type="text" class="form-control">
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="p-district">District</label>
+                  <input id="p-district" name="district" type="text" class="form-control">
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="p-state">State</label>
+                  <input id="p-state" name="state" type="text" class="form-control">
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="p-pincode">Pincode (6 digits)</label>
+                  <input id="p-pincode" name="pincode" type="text" maxlength="6" class="form-control">
+                  <div class="field-error" data-error-for="pincode"></div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="p-rate">Default Rate (₹/L)</label>
+                  <input id="p-rate" name="default_rate_per_litre" type="number" step="0.01" min="0" class="form-control">
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="p-cows">Cows Count</label>
+                  <input id="p-cows" name="cow_count" type="number" min="0" class="form-control">
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="p-buffaloes">Buffaloes Count</label>
+                  <input id="p-buffaloes" name="buffalo_count" type="number" min="0" class="form-control">
+                </div>
+                <div class="form-group full-span">
+                  <label class="form-label" for="p-lang">Preferred Language</label>
+                  <select id="p-lang" name="preferred_language" class="form-select">
+                    <option value="en">English</option>
+                    <option value="hi">Hindi</option>
+                    <option value="mr">Marathi</option>
+                    <option value="gu">Gujarati</option>
+                    <option value="kn">Kannada</option>
+                    <option value="ta">Tamil</option>
+                    <option value="te">Telugu</option>
+                    <option value="pa">Punjabi</option>
+                  </select>
+                </div>
+              </div>
+              <div style="margin-top:16px;">
+                <button type="submit" class="btn btn-primary" data-requires-write="true">Save Profile Changes</button>
+              </div>
+            </form>
+          </section>
+
+          <!-- Secure Email Change with OTP Verification -->
+          <section class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Secure Email Address Change</h2>
+                <p class="card-subtitle">Your existing verified email stays active until you verify the 6-digit OTP sent to your new email.</p>
+              </div>
+            </div>
+
+            <div id="email-change-alert" class="alert hidden" role="alert"></div>
+            <div id="profile-pending-email-note" class="alert alert-info hidden"></div>
+
+            <form id="change-email-form" data-requires-write="true" novalidate style="margin-bottom:20px;">
+              <div class="form-group">
+                <label class="form-label" for="ce-email">New Email Address <span class="req">*</span></label>
+                <input id="ce-email" name="new_email" type="email" class="form-control" placeholder="new.email@example.com" required>
+                <div class="field-error" data-error-for="new_email"></div>
+              </div>
+              <button type="submit" class="btn btn-secondary" data-requires-write="true">Send Verification OTP to New Email</button>
+            </form>
+
+            <form id="verify-new-email-form" class="hidden" data-requires-write="true" novalidate>
+              <div class="form-group">
+                <label class="form-label" for="ce-otp">Enter 6-Digit OTP Sent to New Email <span class="req">*</span></label>
+                <input id="ce-otp" name="otp" type="text" inputmode="numeric" maxlength="6" class="form-control otp-input" placeholder="000000" required>
+                <div class="field-error" data-error-for="otp"></div>
+              </div>
+              <button type="submit" class="btn btn-primary" data-requires-write="true">Verify &amp; Update Email</button>
+            </form>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script>document.addEventListener('DOMContentLoaded', DM_APP.initProfilePage);</script>
+</body>
+</html>

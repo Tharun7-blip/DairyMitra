@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Farmer Management — DairyMitra Admin</title>
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+  <link rel="stylesheet" href="../assets/css/forms.css">
+  <link rel="stylesheet" href="../assets/css/responsive.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside id="admin-sidebar" class="app-sidebar"></aside>
+    <div id="admin-backdrop" class="sidebar-backdrop"></div>
+
+    <div class="app-main">
+      <header id="admin-topbar" class="app-topbar"></header>
+
+      <main class="app-content">
+        <div id="adm-farmers-alert" class="alert hidden" role="alert"></div>
+
+        <section id="adm-farmer-detail" class="card hidden" style="margin-bottom:20px;"></section>
+
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Registered Farmers Directory</h2>
+              <p class="card-subtitle">Search, inspect profiles, activate, or suspend farmer accounts (demo account excluded).</p>
+            </div>
+          </div>
+
+          <form id="adm-farmer-filter" class="filter-bar">
+            <div class="form-group">
+              <label class="form-label" for="af-search">Search</label>
+              <input id="af-search" name="search" type="text" class="form-control" placeholder="Name, mobile, email, code, village">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="af-status">Account Status</label>
+              <select id="af-status" name="status" class="form-select">
+                <option value="">All Statuses</option>
+                <option value="active">Active</option>
+                <option value="pending_verification">Pending Verification</option>
+                <option value="suspended">Suspended</option>
+                <option value="inactive">Inactive</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="af-verified">Email Verified</label>
+              <select id="af-verified" name="verified" class="form-select">
+                <option value="">All</option>
+                <option value="1">Verified</option>
+                <option value="0">Unverified</option>
+              </select>
+            </div>
+            <div class="inline-actions">
+              <button type="submit" class="btn btn-primary btn-sm">Apply Filters</button>
+              <button type="button" id="adm-farmer-filter-reset" class="btn btn-outline btn-sm">Reset</button>
+            </div>
+          </form>
+
+          <div class="table-wrap">
+            <table class="dm-table">
+              <thead>
+                <tr>
+                  <th>Farmer</th>
+                  <th>Contact</th>
+                  <th>Location</th>
+                  <th>Email</th>
+                  <th>Status</th>
+                  <th>Plan</th>
+                  <th class="num">Total Milk</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="adm-farmers-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="../assets/js/config.js"></script>
+  <script src="../assets/js/api.js"></script>
+  <script src="../assets/js/admin.js"></script>
+  <script>document.addEventListener('DOMContentLoaded', DM_ADMIN.initAdminFarmers);</script>
+</body>
+</html>

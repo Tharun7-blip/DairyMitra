@@ -1,0 +1,14 @@
+Options -Indexes
+RewriteEngine On
+
+# Preserve Authorization header when Apache proxies or rewrites requests
+RewriteCond %{HTTP:Authorization} .
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+# Serve existing static files (such as uploaded images) directly
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# Route all API requests through index.php
+RewriteRule ^ index.php [QSA,L]

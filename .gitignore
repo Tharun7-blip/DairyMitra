@@ -1,0 +1,36 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+backend/.env
+backend/.env.*
+!backend/.env.example
+
+# Dependencies
+/backend/vendor/
+/backend/composer.phar
+/mobile/node_modules/
+/mobile/.expo/
+/mobile/dist/
+/mobile/web-build/
+
+# Private uploads & runtime logs
+/backend/public/uploads/profiles/*
+!/backend/public/uploads/profiles/.gitkeep
+/backend/public/uploads/slips/*
+!/backend/public/uploads/slips/.gitkeep
+/backend/public/uploads/payment_qr/*
+!/backend/public/uploads/payment_qr/.gitkeep
+/backend/public/uploads/payment_screenshots/*
+!/backend/public/uploads/payment_screenshots/.gitkeep
+/backend/storage/logs/*
+!/backend/storage/logs/.gitkeep
+
+# OS & IDE files
+.DS_Store
+Thumbs.db
+*.log
+.idea/
+.vscode/
+*.swp
+*.swo

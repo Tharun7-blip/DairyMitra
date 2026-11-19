@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Platform Reports — DairyMitra Admin</title>
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+  <link rel="stylesheet" href="../assets/css/forms.css">
+  <link rel="stylesheet" href="../assets/css/responsive.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside id="admin-sidebar" class="app-sidebar"></aside>
+    <div id="admin-backdrop" class="sidebar-backdrop"></div>
+
+    <div class="app-main">
+      <header id="admin-topbar" class="app-topbar"></header>
+
+      <main class="app-content">
+        <div id="adm-rep-alert" class="alert hidden" role="alert"></div>
+
+        <section class="split-grid">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Farmer Registrations by Month</h2>
+            </div>
+            <div class="table-wrap">
+              <table class="dm-table">
+                <thead>
+                  <tr><th>Month</th><th class="num">New Farmers</th></tr>
+                </thead>
+                <tbody id="adm-reg-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Active Subscriptions by Plan</h2>
+            </div>
+            <div id="adm-plan-bars" class="bar-list"></div>
+          </div>
+        </section>
+
+        <section class="split-grid">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Platform Milk Records by Month</h2>
+            </div>
+            <div class="table-wrap">
+              <table class="dm-table">
+                <thead>
+                  <tr><th>Month</th><th class="num">Entries</th><th class="num">Volume (L)</th><th class="num">Value (₹)</th></tr>
+                </thead>
+                <tbody id="adm-milk-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Revenue Breakdown by Payment Status</h2>
+            </div>
+            <div class="table-wrap">
+              <table class="dm-table">
+                <thead>
+                  <tr><th>Status</th><th class="num">Count</th><th class="num">Total (₹)</th></tr>
+                </thead>
+                <tbody id="adm-rev-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="../assets/js/config.js"></script>
+  <script src="../assets/js/api.js"></script>
+  <script src="../assets/js/admin.js"></script>
+  <script>document.addEventListener('DOMContentLoaded', DM_ADMIN.initAdminReports);</script>
+</body>
+</html>

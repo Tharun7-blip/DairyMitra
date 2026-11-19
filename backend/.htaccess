@@ -1,0 +1,19 @@
+# DairyMitra Backend Security Guard
+# Only the public/ directory is allowed to receive HTTP requests.
+# All other backend source files, configs, tests, storage, and secrets are strictly forbidden.
+
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Allow access to public/ directory
+    RewriteRule ^public(/.*)?$ - [L]
+
+    # Forbid direct access to all other backend files and directories
+    RewriteRule ^ - [F,L]
+</IfModule>
+
+<FilesMatch "^\.env">
+    Require all denied
+</FilesMatch>

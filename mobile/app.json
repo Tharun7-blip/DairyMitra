@@ -1,0 +1,36 @@
+{
+  "expo": {
+    "name": "DairyMitra",
+    "slug": "dairymitra",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "resizeMode": "contain",
+      "backgroundColor": "#15803d"
+    },
+    "android": {
+      "package": "com.dairymitra.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#15803d"
+      },
+      "permissions": [
+        "CAMERA",
+        "READ_MEDIA_IMAGES",
+        "ACCESS_NETWORK_STATE",
+        "INTERNET"
+      ],
+      "usesCleartextTraffic": true
+    },
+    "plugins": [
+      "expo-secure-store",
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "DairyMitra uses the camera to capture dairy milk slips for Premium OCR scanning.",
+          "photosPermission": "DairyMitra accesses your gallery so you can select milk slip photos."
+        }
+      ]
+    ]
+  }
+}

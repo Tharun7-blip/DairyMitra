@@ -1,0 +1,33 @@
+{
+    "name": "dairymitra/backend",
+    "description": "DairyMitra PHP 8.2+ REST API Backend for Indian Dairy Management Platform",
+    "type": "project",
+    "license": "proprietary",
+    "require": {
+        "php": ">=8.2",
+        "ext-pdo": "*",
+        "ext-pdo_mysql": "*",
+        "ext-json": "*",
+        "ext-mbstring": "*",
+        "ext-openssl": "*",
+        "ext-curl": "*",
+        "phpmailer/phpmailer": "^6.9"
+    },
+    "autoload": {
+        "psr-4": {
+            "DairyMitra\\Core\\": "core/",
+            "DairyMitra\\Middleware\\": "middleware/",
+            "DairyMitra\\Controllers\\": "controllers/",
+            "DairyMitra\\Models\\": "models/",
+            "DairyMitra\\Services\\": "services/"
+        },
+        "files": [
+            "helpers/response_helper.php",
+            "helpers/security_helper.php",
+            "helpers/upload_helper.php"
+        ]
+    },
+    "scripts": {
+        "test:phase1": "php tests/phase1_foundation_test.php"
+    }
+}
