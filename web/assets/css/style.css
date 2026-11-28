@@ -4,14 +4,23 @@
    ========================================================================== */
 
 :root {
+  /* Phase 10 Theme Palette — Premium Dairy Farming Green & White */
+  --dm-primary: #168653;
+  --dm-primary-dark: #105C3B;
+  --dm-primary-light: #EAF7EF;
+  --dm-bg: #F5F8F6;
+  --dm-text-main: #17251D;
+  --dm-text-muted: #718078;
+  --dm-card-bg: #FFFFFF;
+
   --dm-green-950: #052e16;
-  --dm-green-900: #14532d;
-  --dm-green-800: #166534;
-  --dm-green-700: #15803d;
-  --dm-green-600: #16a34a;
+  --dm-green-900: #105C3B;
+  --dm-green-800: #105C3B;
+  --dm-green-700: #168653;
+  --dm-green-600: #168653;
   --dm-green-500: #22c55e;
-  --dm-green-100: #dcfce7;
-  --dm-green-50: #f0fdf4;
+  --dm-green-100: #EAF7EF;
+  --dm-green-50: #EAF7EF;
 
   --dm-amber-700: #b45309;
   --dm-amber-600: #d97706;
@@ -26,24 +35,24 @@
   --dm-blue-700: #1d4ed8;
   --dm-blue-50: #eff6ff;
 
-  --dm-slate-900: #0f172a;
-  --dm-slate-800: #1e293b;
-  --dm-slate-700: #334155;
-  --dm-slate-600: #475569;
-  --dm-slate-500: #64748b;
+  --dm-slate-900: #17251D;
+  --dm-slate-800: #17251D;
+  --dm-slate-700: #2d3f35;
+  --dm-slate-600: #718078;
+  --dm-slate-500: #718078;
   --dm-slate-400: #94a3b8;
   --dm-slate-300: #cbd5e1;
   --dm-slate-200: #e2e8f0;
   --dm-slate-100: #f1f5f9;
-  --dm-slate-50: #f8fafc;
+  --dm-slate-50: #F5F8F6;
   --dm-white: #ffffff;
 
   --dm-radius-sm: 8px;
   --dm-radius-md: 12px;
   --dm-radius-lg: 16px;
-  --dm-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
-  --dm-shadow-md: 0 6px 18px rgba(15, 23, 42, 0.07);
-  --dm-shadow-lg: 0 12px 32px rgba(20, 83, 45, 0.12);
+  --dm-shadow-sm: 0 1px 3px rgba(16, 92, 59, 0.06);
+  --dm-shadow-md: 0 6px 18px rgba(16, 92, 59, 0.08);
+  --dm-shadow-lg: 0 12px 32px rgba(16, 92, 59, 0.12);
   --dm-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
@@ -59,10 +68,11 @@ html {
 body {
   margin: 0;
   font-family: var(--dm-font);
-  color: var(--dm-slate-800);
-  background-color: var(--dm-slate-50);
+  color: var(--dm-text-main);
+  background-color: var(--dm-bg);
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
 }
 
 a {

@@ -180,7 +180,12 @@ class SlipController
         $result = $this->ocrService->extractFromImage((string) $upload['absolute_path']);
         if (!$result['success']) {
             delete_uploaded_file($upload['relative_path'] ?? null);
-            Response::error($result['message'], 503, ['code' => $result['code'] ?? 'ocr_failed']);
+            $code = $result['code'] ?? 'ocr_failed';
+            $errorDetails = ['code' => $code];
+            if (isset($result['retry_after'])) {
+                $errorDetails['retry_after'] = $result['retry_after'];
+            }
+            Response::error($result['message'], 503, $errorDetails);
             return;
         }
 
@@ -188,6 +193,8 @@ class SlipController
             'image_path' => $upload['relative_path'],
             'extracted' => $result['extracted'] ?? [],
             'raw_text' => $result['raw_text'] ?? '',
+            'warnings' => $result['warnings'] ?? [],
+            'is_complete' => $result['is_complete'] ?? false,
         ]);
     }
 }

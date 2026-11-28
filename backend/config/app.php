@@ -123,6 +123,7 @@ return [
         'driver' => (string) dm_env('OCR_DRIVER', 'none'),
         'api_url' => (string) dm_env('OCR_API_URL', 'https://api.ocr.space/parse/image'),
         'api_key' => (string) dm_env('OCR_API_KEY', ''),
+        'backup_api_key' => (string) dm_env('OCR_BACKUP_API_KEY', ''),
         'tesseract_binary' => (string) dm_env('TESSERACT_BINARY', 'tesseract'),
     ],
     'payment' => [

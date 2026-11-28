@@ -54,6 +54,30 @@
         : 'Manual slips FREE · OCR Premium'
     );
 
+    // Farmer Greeting & Plan Badge
+    const greetingTitle = document.getElementById('farmer-greeting-title');
+    if (greetingTitle && session.user) {
+      const now = new Date();
+      const hr = now.getHours();
+      let timeGreeting = 'Namaste';
+      if (hr >= 4 && hr < 12) timeGreeting = 'Good Morning';
+      else if (hr >= 12 && hr < 17) timeGreeting = 'Good Afternoon';
+      else if (hr >= 17 && hr < 22) timeGreeting = 'Good Evening';
+
+      greetingTitle.textContent = `${timeGreeting}, ${session.user.full_name || 'Farmer'}!`;
+    }
+    const greetingSub = document.getElementById('farmer-greeting-sub');
+    if (greetingSub && session.user) {
+      const farm = session.user.dairy_name ? ` · ${session.user.dairy_name}` : '';
+      greetingSub.textContent = `Farmer ID: ${session.user.farmer_code || '-'}${farm} · Live dairy summary & collection metrics.`;
+    }
+    const greetingBadge = document.getElementById('farmer-greeting-badge');
+    if (greetingBadge) {
+      greetingBadge.innerHTML = (session.subscription && session.subscription.is_premium)
+        ? '<span class="badge badge-amber" style="font-size:0.85rem;padding:6px 12px;font-weight:700;">PREMIUM PLAN</span>'
+        : '<span class="badge badge-green" style="font-size:0.85rem;padding:6px 12px;font-weight:700;">FREE PLAN</span>';
+    }
+
     // Session Comparison Bar Chart
     const sessionBars = document.getElementById('session-comparison-bars');
     if (sessionBars) {
@@ -102,10 +126,12 @@
       }
     }
 
-    // Recent Milk Records Table
+    // Recent Milk Records Table (Desktop) & Cards (Mobile)
     const milkTbody = document.getElementById('recent-milk-tbody');
+    const milkCards = document.getElementById('recent-milk-cards');
+    const rows = d.recent_milk_records || [];
+
     if (milkTbody) {
-      const rows = d.recent_milk_records || [];
       if (!rows.length) {
         milkTbody.innerHTML = '<tr><td colspan="6" class="empty-state">No milk records yet.</td></tr>';
       } else {
@@ -123,6 +149,39 @@
         `
           )
           .join('');
+      }
+    }
+
+    if (milkCards) {
+      if (!rows.length) {
+        milkCards.innerHTML = '<div class="empty-state" style="padding:20px;text-align:center;background:var(--dm-white);border-radius:12px;border:1px solid var(--dm-slate-200);"><p style="margin:0;color:var(--dm-slate-500);">No milk records yet. Tap "+ Add Milk" above to record your first collection.</p></div>';
+      } else {
+        milkCards.innerHTML = rows.map((r) => `
+          <div class="mobile-record-card">
+            <div class="mobile-card-header">
+              <span class="mobile-card-date">${DM_FMT.formatIndianDate(r.record_date)}</span>
+              <span class="badge ${r.session === 'morning' ? 'badge-green' : 'badge-blue'}">${DM_FMT.escapeHtml(r.session.toUpperCase())}</span>
+            </div>
+            <div class="mobile-card-grid">
+              <div class="mobile-card-stat">
+                <span class="mobile-card-stat-label">Quantity</span>
+                <span class="mobile-card-stat-val val-qty">${DM_FMT.formatLitres(r.quantity_litres)}</span>
+              </div>
+              <div class="mobile-card-stat">
+                <span class="mobile-card-stat-label">Total Amount</span>
+                <span class="mobile-card-stat-val val-amt">${DM_FMT.formatINR(r.total_amount)}</span>
+              </div>
+              <div class="mobile-card-stat">
+                <span class="mobile-card-stat-label">Rate / L</span>
+                <span class="mobile-card-stat-val">${DM_FMT.formatINR(r.rate_per_litre)}</span>
+              </div>
+              <div class="mobile-card-stat">
+                <span class="mobile-card-stat-label">Fat / SNF</span>
+                <span class="mobile-card-stat-val">${r.fat_percentage !== null ? Number(r.fat_percentage).toFixed(1) + '%' : '-'} / ${r.snf_percentage !== null ? Number(r.snf_percentage).toFixed(1) + '%' : '-'}</span>
+              </div>
+            </div>
+          </div>
+        `).join('');
       }
     }
 

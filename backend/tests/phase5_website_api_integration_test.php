@@ -90,7 +90,8 @@ foreach ($pages as $page) {
     }
     preg_match_all('/(?:src|href)="(assets\/[^"]+)"/', $res['raw'], $matches);
     foreach ($matches[1] ?? [] as $assetRel) {
-        if (!is_file($webRoot . '/' . $assetRel)) {
+        $cleanAssetRel = explode('?', $assetRel)[0];
+        if (!is_file($webRoot . '/' . $cleanAssetRel)) {
             $missingAssets[] = "{$page} -> {$assetRel}";
         }
     }

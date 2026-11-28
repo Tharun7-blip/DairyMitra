@@ -17,7 +17,10 @@ $testFiles = [
     'phase7_admin_and_security_audit_test.php',
     'phase8_e2e_browser_and_qa_test.php',
     'portal_separation_9_cases_test.php',
-    'phase9_final_verification_test.php'
+    'phase9_final_verification_test.php',
+    'ocr_milk_slip_upload_and_extraction_test.php',
+    'ocr_quota_and_key_handling_test.php',
+    'phase11_mobile_ui_and_logout_test.php'
 ];
 
 $dir = __DIR__;

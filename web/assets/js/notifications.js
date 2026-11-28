@@ -128,6 +128,7 @@
 
     function openModal() {
       if (paymentModal) {
+        paymentModal.classList.remove('hidden');
         paymentModal.classList.add('open');
         document.body.style.overflow = 'hidden';
       }
@@ -136,6 +137,7 @@
     function closeModal() {
       if (paymentModal) {
         paymentModal.classList.remove('open');
+        paymentModal.classList.add('hidden');
         document.body.style.overflow = '';
       }
       if (manualPaymentForm) {

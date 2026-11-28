@@ -108,7 +108,8 @@
           <h1 class="page-title">${DM_FMT.escapeHtml(pageTitle)}</h1>
         </div>
         <div class="topbar-right">
-          <span class="badge badge-green">ADMINISTRATOR</span>
+          <span class="badge badge-green" style="margin-right:6px;">ADMIN</span>
+          <button type="button" id="admin-topbar-logout-btn" class="btn btn-outline btn-sm" style="color:var(--dm-red-600);border-color:var(--dm-red-400);padding:4px 10px;font-size:0.8rem;min-height:36px;">Sign Out</button>
         </div>
       `;
     }
@@ -129,13 +130,26 @@
     if (backdrop) backdrop.addEventListener('click', closeDrawer);
 
     const logoutBtn = document.getElementById('admin-logout-btn');
-    if (logoutBtn) {
-      logoutBtn.addEventListener('click', async () => {
-        logoutBtn.disabled = true;
+    const topbarLogoutBtn = document.getElementById('admin-topbar-logout-btn');
+
+    const handleAdminLogout = async () => {
+      if (topbarLogoutBtn) {
+        topbarLogoutBtn.disabled = true;
+        topbarLogoutBtn.textContent = 'Signing out...';
+      }
+      if (logoutBtn) logoutBtn.disabled = true;
+      try {
         await adminApi('/auth/logout', { method: 'POST', body: {}, ignoreAuthRedirect: true });
-        clearAdminToken();
-        window.location.href = 'login.html?reason=logged_out';
-      });
+      } catch (_) {}
+      clearAdminToken();
+      window.location.href = 'login.html?reason=logged_out';
+    };
+
+    if (logoutBtn) {
+      logoutBtn.addEventListener('click', handleAdminLogout);
+    }
+    if (topbarLogoutBtn) {
+      topbarLogoutBtn.addEventListener('click', handleAdminLogout);
     }
   }
 

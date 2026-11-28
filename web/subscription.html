@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Subscription Plans — DairyMitra</title>
   <link rel="stylesheet" href="assets/css/style.css">
   <link rel="stylesheet" href="assets/css/dashboard.css">
@@ -23,7 +23,7 @@
         <div data-demo-notice-slot="true" class="hidden"></div>
 
         <!-- Current Subscription Status -->
-        <section class="kpi-grid" style="grid-template-columns:repeat(3,1fr);">
+        <section class="kpi-grid sub-kpi-grid">
           <div class="kpi-card kpi-highlight">
             <div class="kpi-label">Active Plan</div>
             <div id="sub-current-plan" class="kpi-value">Free Plan</div>
@@ -103,7 +103,7 @@
   </div>
 
   <!-- Manual UPI / Bank Transfer Payment Modal -->
-  <div id="payment-modal" class="dm-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pm-title">
+  <div id="payment-modal" class="dm-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pm-title">
     <div class="dm-modal-dialog dm-modal-dialog-lg">
       <div class="dm-modal-header">
         <h3 id="pm-title" class="dm-modal-title">Complete Subscription Payment</h3>
@@ -221,9 +221,6 @@
           </div>
         </form>
       </div>
-    </div>
-  </div>
-      </main>
     </div>
   </div>
 

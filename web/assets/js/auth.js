@@ -63,8 +63,8 @@
         </div>
         <div class="topbar-right">
           ${demoBadge}
-          ${planBadge}
-          <a href="notifications.html" class="btn btn-outline btn-sm" aria-label="Notifications">Alerts</a>
+          <a href="subscription.html" class="topbar-plan-pill" style="text-decoration:none;" aria-label="Subscription status">${planBadge}</a>
+          <button type="button" id="dm-topbar-logout-btn" class="btn btn-outline btn-sm topbar-logout-btn" style="color:var(--dm-red-600);border-color:var(--dm-red-300);padding:4px 10px;font-size:0.8rem;min-height:36px;white-space:nowrap;" aria-label="Sign Out">Sign Out</button>
         </div>
       `;
     }
@@ -102,16 +102,121 @@
     if (closeBtn) closeBtn.addEventListener('click', closeMenu);
     if (backdrop) backdrop.addEventListener('click', closeMenu);
 
-    // Bind Logout
+    // Bind Logout (Mobile Topbar and Sidebar Drawer)
+    const topbarLogoutBtn = document.getElementById('dm-topbar-logout-btn');
+    if (topbarLogoutBtn) {
+      topbarLogoutBtn.addEventListener('click', async () => {
+        const confirmed = window.confirm('Are you sure you want to sign out of DairyMitra?');
+        if (!confirmed) return;
+        topbarLogoutBtn.disabled = true;
+        topbarLogoutBtn.textContent = 'Signing out...';
+        await performFarmerLogout();
+      });
+    }
+
     const logoutBtn = document.getElementById('dm-logout-btn');
     if (logoutBtn) {
       logoutBtn.addEventListener('click', async () => {
         logoutBtn.disabled = true;
-        await DM_API.post('/auth/logout', {}, { ignoreUnauthorizedRedirect: true });
-        DM_STORAGE.clearSession();
-        window.location.href = 'login.html?reason=logged_out';
+        logoutBtn.textContent = 'Signing out...';
+        await performFarmerLogout();
       });
     }
+
+    // Phase 10: Inject Fixed Farmer Bottom Navigation for Mobile
+    renderFarmerBottomNav(activeKey);
+  }
+
+  function renderFarmerBottomNav(activeKey) {
+    let bottomNav = document.getElementById('dm-bottom-nav');
+    if (!bottomNav) {
+      bottomNav = document.createElement('nav');
+      bottomNav.id = 'dm-bottom-nav';
+      bottomNav.className = 'app-bottom-nav';
+      bottomNav.setAttribute('aria-label', 'Farmer Bottom Navigation');
+      document.body.appendChild(bottomNav);
+    }
+
+    const isOcrHash = window.location.hash === '#ocr' || window.location.search.includes('mode=ocr');
+    const effectiveKey = (activeKey === 'milk' && isOcrHash) ? 'scan' : activeKey;
+
+    const BOTTOM_NAV_ITEMS = [
+      {
+        key: 'dashboard',
+        label: 'Home',
+        href: 'dashboard.html',
+        icon: '<svg class="bottom-nav-icon" viewBox="0 0 24 24"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6h-4v6H4a1 1 0 0 1-1-1V9.5z" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+      },
+      {
+        key: 'milk',
+        label: 'Milk Records',
+        href: 'milk-records.html',
+        icon: '<svg class="bottom-nav-icon" viewBox="0 0 24 24"><path d="M9 3h6v3H9zM7 6h10l1 4v10a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V10l1-4zM9 13h6M9 17h4" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+      },
+      {
+        key: 'scan',
+        label: 'Scan Slip',
+        href: 'milk-records.html#ocr',
+        icon: '<svg class="bottom-nav-icon" viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M4 16v3a1 1 0 0 0 1 1h3M16 20h3a1 1 0 0 0 1-1v-3M9 12h6M12 9v6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+      },
+      {
+        key: 'subscription',
+        label: 'Subscription',
+        href: 'subscription.html',
+        icon: '<svg class="bottom-nav-icon" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+      },
+      {
+        key: 'profile',
+        label: 'Profile',
+        href: 'profile.html',
+        icon: '<svg class="bottom-nav-icon" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 21a6.5 6.5 0 0 1 13 0" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+      }
+    ];
+
+    bottomNav.innerHTML = BOTTOM_NAV_ITEMS.map((item) => {
+      const isActive = item.key === effectiveKey;
+      return `
+        <a class="bottom-nav-item${isActive ? ' active' : ''}" href="${item.href}" data-tab-key="${item.key}">
+          <div class="bottom-nav-icon-wrap">${item.icon}</div>
+          <span class="bottom-nav-label">${DM_FMT.escapeHtml(item.label)}</span>
+        </a>
+      `;
+    }).join('');
+
+    bottomNav.querySelectorAll('.bottom-nav-item').forEach((item) => {
+      item.addEventListener('click', (e) => {
+        const key = item.getAttribute('data-tab-key');
+        const currentPage = window.location.pathname.split('/').pop() || 'index.html';
+
+        if (key === 'scan' && (currentPage === 'milk-records.html' || activeKey === 'milk')) {
+          e.preventDefault();
+          window.location.hash = 'ocr';
+          const ocrTab = document.getElementById('milk-tab-ocr');
+          if (ocrTab) ocrTab.click();
+          bottomNav.querySelectorAll('.bottom-nav-item').forEach(b => b.classList.toggle('active', b.getAttribute('data-tab-key') === 'scan'));
+          const panel = document.getElementById('milk-panel-ocr');
+          if (panel) panel.scrollIntoView({ behavior: 'smooth' });
+          return;
+        }
+
+        if (key === 'milk' && (currentPage === 'milk-records.html' || activeKey === 'milk')) {
+          e.preventDefault();
+          if (window.location.hash) {
+            history.replaceState(null, '', window.location.pathname);
+          }
+          const manualTab = document.getElementById('milk-tab-manual');
+          if (manualTab) manualTab.click();
+          bottomNav.querySelectorAll('.bottom-nav-item').forEach(b => b.classList.toggle('active', b.getAttribute('data-tab-key') === 'milk'));
+          const panel = document.getElementById('milk-panel-manual');
+          if (panel) panel.scrollIntoView({ behavior: 'smooth' });
+          return;
+        }
+
+        if (item.classList.contains('active') && !item.href.includes('#')) {
+          e.preventDefault();
+        }
+      });
+    });
   }
 
   function showDemoNotice(alertId, customMessage) {
@@ -821,17 +926,56 @@
       setVal('preferred_language', u.preferred_language || 'en');
 
       const roMobile = document.getElementById('profile-mobile-display');
+      const roMobileInput = document.getElementById('p-mobile-readonly');
       const roCode = document.getElementById('profile-code-display');
       const roEmail = document.getElementById('profile-email-display');
       const verifyBadge = document.getElementById('profile-email-badge');
       const pendingNote = document.getElementById('profile-pending-email-note');
+      const heroName = document.getElementById('profile-hero-name');
+      const heroDairy = document.getElementById('profile-hero-dairy');
+      const heroSubBadge = document.getElementById('profile-hero-sub-badge');
+      const subPlanTitle = document.getElementById('profile-sub-plan-title');
+      const subStatusPill = document.getElementById('profile-sub-status-pill');
+      const subExpiry = document.getElementById('profile-sub-expiry');
+      const subOcrStatus = document.getElementById('profile-sub-ocr-status');
 
+      if (heroName) heroName.textContent = u.full_name || 'Farmer Profile';
+      if (heroDairy) heroDairy.textContent = u.dairy_name || 'Dairy Farm Member';
       if (roMobile) roMobile.textContent = u.mobile || '-';
+      if (roMobileInput) roMobileInput.value = u.mobile || '';
       if (roCode) roCode.textContent = u.farmer_code || '-';
       if (roEmail) roEmail.textContent = u.email || '-';
       if (verifyBadge) {
         verifyBadge.className = u.email_verified ? 'badge badge-green' : 'badge badge-amber';
         verifyBadge.textContent = u.email_verified ? 'Verified' : 'Pending Verification';
+      }
+
+      // Populate subscription info
+      const sub = currentSession.subscription || {};
+      const isPrem = Boolean(sub.is_premium);
+      if (heroSubBadge) {
+        heroSubBadge.className = isPrem ? 'badge badge-amber' : 'badge badge-green';
+        heroSubBadge.textContent = isPrem ? 'PREMIUM PLAN' : 'FREE PLAN';
+      }
+      if (subPlanTitle) {
+        subPlanTitle.textContent = sub.plan_name || (isPrem ? 'Premium Plan' : 'Free Plan');
+      }
+      if (subStatusPill) {
+        subStatusPill.className = isPrem ? 'badge badge-amber' : 'badge badge-green';
+        subStatusPill.textContent = isPrem ? 'PREMIUM ACTIVE' : 'ACTIVE FREE';
+      }
+      if (subExpiry) {
+        if (isPrem && sub.expiry_date) {
+          subExpiry.textContent = `Premium active until ${DM_FMT.formatIndianDate(sub.expiry_date)}.`;
+        } else if (isPrem) {
+          subExpiry.textContent = 'Active Premium Subscription.';
+        } else {
+          subExpiry.textContent = 'Manual slip entry is 100% FREE forever. Upgrade for instant OCR scanning.';
+        }
+      }
+      if (subOcrStatus) {
+        subOcrStatus.textContent = isPrem ? 'Active & Unlimited' : 'Requires Premium';
+        subOcrStatus.style.color = isPrem ? 'var(--dm-green-700)' : 'var(--dm-amber-700, #b45309)';
       }
       if (pendingNote) {
         if (u.pending_email) {
@@ -946,6 +1090,58 @@
         await loadProfile();
       });
     }
+
+    // Setup Logout Confirmation Modal
+    const logoutBtn = document.getElementById('btn-profile-logout');
+    const logoutModal = document.getElementById('modal-profile-logout');
+    const cancelLogoutBtn = document.getElementById('btn-cancel-logout');
+    const confirmLogoutBtn = document.getElementById('btn-confirm-logout');
+
+    const openLogoutModal = () => {
+      if (logoutModal) {
+        logoutModal.classList.remove('hidden');
+        logoutModal.classList.add('open');
+      }
+    };
+    const closeLogoutModal = () => {
+      if (logoutModal) {
+        logoutModal.classList.remove('open');
+        logoutModal.classList.add('hidden');
+      }
+    };
+
+    if (logoutBtn) {
+      logoutBtn.addEventListener('click', openLogoutModal);
+    }
+    if (cancelLogoutBtn) {
+      cancelLogoutBtn.addEventListener('click', closeLogoutModal);
+    }
+    if (logoutModal) {
+      logoutModal.addEventListener('click', (e) => {
+        if (e.target === logoutModal) closeLogoutModal();
+      });
+    }
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && logoutModal && !logoutModal.classList.contains('hidden')) {
+        closeLogoutModal();
+      }
+    });
+
+    if (confirmLogoutBtn) {
+      confirmLogoutBtn.addEventListener('click', async () => {
+        confirmLogoutBtn.disabled = true;
+        confirmLogoutBtn.textContent = 'Logging out...';
+        await performFarmerLogout();
+      });
+    }
+  }
+
+  async function performFarmerLogout() {
+    try {
+      await DM_API.post('/auth/logout', {}, { ignoreUnauthorizedRedirect: true });
+    } catch (_) {}
+    DM_STORAGE.clearSession();
+    window.location.href = 'login.html?reason=logged_out';
   }
 
   global.DM_APP = {
@@ -959,5 +1155,6 @@
     initForgotPasswordPage,
     initResetPasswordPage,
     initProfilePage,
+    logout: performFarmerLogout,
   };
 })(window);

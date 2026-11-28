@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>My Profile — DairyMitra</title>
   <link rel="stylesheet" href="assets/css/style.css">
   <link rel="stylesheet" href="assets/css/dashboard.css">
@@ -22,131 +22,280 @@
         <div id="profile-alert" class="alert hidden" role="alert"></div>
         <div data-demo-notice-slot="true" class="hidden"></div>
 
-        <!-- Account Identity Summary -->
-        <section class="kpi-grid" style="grid-template-columns:repeat(3,1fr);">
-          <div class="kpi-card">
-            <div class="kpi-label">Farmer Code</div>
-            <div id="profile-code-display" class="kpi-value" style="font-size:1.25rem;">-</div>
+        <!-- Mobile-First Farmer Profile Header Card -->
+        <section class="profile-hero-card">
+          <div class="profile-hero-avatar">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+              <circle cx="12" cy="7" r="4"/>
+            </svg>
           </div>
-          <div class="kpi-card">
-            <div class="kpi-label">Registered Mobile</div>
-            <div id="profile-mobile-display" class="kpi-value" style="font-size:1.25rem;">-</div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-label">Email &amp; Verification Status</div>
-            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px;">
-              <strong id="profile-email-display" style="font-size:0.95rem;word-break:break-all;">-</strong>
-              <span id="profile-email-badge" class="badge badge-slate">-</span>
+          <div class="profile-hero-info">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+              <h2 id="profile-hero-name" style="margin:0;font-size:1.35rem;color:var(--dm-green-950);">Farmer Profile</h2>
+              <span id="profile-hero-sub-badge" class="badge badge-green">FREE PLAN</span>
+            </div>
+            <p id="profile-hero-dairy" style="margin:0 0 8px;font-size:0.92rem;color:var(--dm-slate-600);">Dairy Farm Member</p>
+            <div class="profile-meta-pills">
+              <span class="meta-pill">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+                <strong id="profile-code-display">-</strong>
+              </span>
+              <span class="meta-pill">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                <span id="profile-mobile-display">-</span>
+              </span>
             </div>
           </div>
         </section>
 
-        <div class="split-grid">
-          <!-- Farmer Profile Update Form -->
-          <section class="card">
-            <div class="card-header">
-              <div>
-                <h2 class="card-title">Farmer &amp; Dairy Details</h2>
-                <p class="card-subtitle">Keep your dairy profile and default milk rate updated.</p>
-              </div>
-            </div>
+        <!-- Main Profile Form -->
+        <form id="profile-form" data-requires-write="true" novalidate>
+          <div class="profile-sections-stack">
 
-            <form id="profile-form" data-requires-write="true" novalidate>
+            <!-- Section 1: Farmer Personal Details -->
+            <section class="card profile-group-card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title" style="display:flex;align-items:center;gap:8px;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--dm-green-600)" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    Farmer Personal Information
+                  </h3>
+                  <p class="card-subtitle">Your registered profile identity and contact details.</p>
+                </div>
+              </div>
+
               <div class="form-grid">
                 <div class="form-group full-span">
                   <label class="form-label" for="p-name">Full Name <span class="req">*</span></label>
-                  <input id="p-name" name="full_name" type="text" class="form-control" required>
+                  <input id="p-name" name="full_name" type="text" class="form-control" placeholder="Enter your full name" required>
                   <div class="field-error" data-error-for="full_name"></div>
                 </div>
-                <div class="form-group full-span">
-                  <label class="form-label" for="p-dairy">Dairy Society / Farm Name</label>
-                  <input id="p-dairy" name="dairy_name" type="text" class="form-control">
-                </div>
+
                 <div class="form-group">
-                  <label class="form-label" for="p-village">Village</label>
-                  <input id="p-village" name="village" type="text" class="form-control">
+                  <label class="form-label">Registered Mobile (Login ID)</label>
+                  <div class="input-readonly-wrap">
+                    <input type="text" id="p-mobile-readonly" class="form-control" disabled style="background:var(--dm-slate-100);color:var(--dm-slate-700);">
+                    <span class="readonly-badge">Verified Lock</span>
+                  </div>
+                  <small style="color:var(--dm-slate-500);font-size:0.78rem;">Mobile number is locked to your account.</small>
                 </div>
+
                 <div class="form-group">
-                  <label class="form-label" for="p-taluka">Taluka</label>
-                  <input id="p-taluka" name="taluka" type="text" class="form-control">
-                </div>
-                <div class="form-group">
-                  <label class="form-label" for="p-district">District</label>
-                  <input id="p-district" name="district" type="text" class="form-control">
-                </div>
-                <div class="form-group">
-                  <label class="form-label" for="p-state">State</label>
-                  <input id="p-state" name="state" type="text" class="form-control">
-                </div>
-                <div class="form-group">
-                  <label class="form-label" for="p-pincode">Pincode (6 digits)</label>
-                  <input id="p-pincode" name="pincode" type="text" maxlength="6" class="form-control">
-                  <div class="field-error" data-error-for="pincode"></div>
-                </div>
-                <div class="form-group">
-                  <label class="form-label" for="p-rate">Default Rate (₹/L)</label>
-                  <input id="p-rate" name="default_rate_per_litre" type="number" step="0.01" min="0" class="form-control">
-                </div>
-                <div class="form-group">
-                  <label class="form-label" for="p-cows">Cows Count</label>
-                  <input id="p-cows" name="cow_count" type="number" min="0" class="form-control">
-                </div>
-                <div class="form-group">
-                  <label class="form-label" for="p-buffaloes">Buffaloes Count</label>
-                  <input id="p-buffaloes" name="buffalo_count" type="number" min="0" class="form-control">
-                </div>
-                <div class="form-group full-span">
                   <label class="form-label" for="p-lang">Preferred Language</label>
                   <select id="p-lang" name="preferred_language" class="form-select">
                     <option value="en">English</option>
-                    <option value="hi">Hindi</option>
-                    <option value="mr">Marathi</option>
-                    <option value="gu">Gujarati</option>
-                    <option value="kn">Kannada</option>
-                    <option value="ta">Tamil</option>
-                    <option value="te">Telugu</option>
-                    <option value="pa">Punjabi</option>
+                    <option value="hi">Hindi (हिंदी)</option>
+                    <option value="mr">Marathi (मराठी)</option>
+                    <option value="gu">Gujarati (ગુજરાતી)</option>
+                    <option value="kn">Kannada (ಕನ್ನಡ)</option>
+                    <option value="ta">Tamil (தமிழ்)</option>
+                    <option value="te">Telugu (తెలుగు)</option>
+                    <option value="pa">Punjabi (ਪੰਜਾਬੀ)</option>
                   </select>
                 </div>
               </div>
-              <div style="margin-top:16px;">
-                <button type="submit" class="btn btn-primary" data-requires-write="true">Save Profile Changes</button>
-              </div>
-            </form>
-          </section>
+            </section>
 
-          <!-- Secure Email Change with OTP Verification -->
-          <section class="card">
-            <div class="card-header">
-              <div>
-                <h2 class="card-title">Secure Email Address Change</h2>
-                <p class="card-subtitle">Your existing verified email stays active until you verify the 6-digit OTP sent to your new email.</p>
+            <!-- Section 2: Dairy Society & Cattle Information -->
+            <section class="card profile-group-card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title" style="display:flex;align-items:center;gap:8px;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--dm-green-600)" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                    Dairy Society &amp; Cattle Information
+                  </h3>
+                  <p class="card-subtitle">Your affiliated dairy cooperative, milk rate, and livestock counts.</p>
+                </div>
               </div>
+
+              <div class="form-grid">
+                <div class="form-group full-span">
+                  <label class="form-label" for="p-dairy">Dairy Society / Farm Name</label>
+                  <input id="p-dairy" name="dairy_name" type="text" class="form-control" placeholder="e.g., Amul Chilling Center / Gokul Dairy">
+                </div>
+                <div class="form-group full-span">
+                  <label class="form-label" for="p-rate">Default Milk Rate (₹/L)</label>
+                  <input id="p-rate" name="default_rate_per_litre" type="number" step="0.01" min="0" class="form-control" placeholder="e.g., 42.50">
+                  <small style="color:var(--dm-slate-500);font-size:0.78rem;">Auto-fills the rate when entering manual milk records.</small>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="p-cows">Cows Count</label>
+                  <input id="p-cows" name="cow_count" type="number" min="0" class="form-control" placeholder="0">
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="p-buffaloes">Buffaloes Count</label>
+                  <input id="p-buffaloes" name="buffalo_count" type="number" min="0" class="form-control" placeholder="0">
+                </div>
+              </div>
+            </section>
+
+            <!-- Section 3: Farm Address & Location -->
+            <section class="card profile-group-card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title" style="display:flex;align-items:center;gap:8px;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--dm-green-600)" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                    Farm Address &amp; Location
+                  </h3>
+                  <p class="card-subtitle">Village, taluka, district, and postal details.</p>
+                </div>
+              </div>
+
+              <div class="form-grid">
+                <div class="form-group">
+                  <label class="form-label" for="p-village">Village</label>
+                  <input id="p-village" name="village" type="text" class="form-control" placeholder="Village name">
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="p-taluka">Taluka / Tehsil</label>
+                  <input id="p-taluka" name="taluka" type="text" class="form-control" placeholder="Taluka">
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="p-district">District</label>
+                  <input id="p-district" name="district" type="text" class="form-control" placeholder="District">
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="p-state">State</label>
+                  <input id="p-state" name="state" type="text" class="form-control" placeholder="State">
+                </div>
+                <div class="form-group full-span">
+                  <label class="form-label" for="p-pincode">Pincode (6 digits)</label>
+                  <input id="p-pincode" name="pincode" type="text" maxlength="6" inputmode="numeric" class="form-control" placeholder="e.g., 416001">
+                  <div class="field-error" data-error-for="pincode"></div>
+                </div>
+              </div>
+
+              <div style="margin-top:18px;">
+                <button type="submit" class="btn btn-primary btn-block btn-lg" style="height:48px;font-size:0.95rem;">
+                  ✓ Save Profile Changes
+                </button>
+              </div>
+            </section>
+
+          </div>
+        </form>
+
+        <!-- Section 4: Subscription & Plan Status -->
+        <section class="card profile-group-card" style="margin-top:20px;">
+          <div class="card-header" style="justify-content:space-between;align-items:center;">
+            <div>
+              <h3 class="card-title" style="display:flex;align-items:center;gap:8px;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--dm-amber-600, #d97706)" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                Current Subscription
+              </h3>
+              <p class="card-subtitle">Your DairyMitra membership and feature status.</p>
             </div>
+            <span id="profile-sub-status-pill" class="badge badge-green">ACTIVE</span>
+          </div>
 
-            <div id="email-change-alert" class="alert hidden" role="alert"></div>
-            <div id="profile-pending-email-note" class="alert alert-info hidden"></div>
-
-            <form id="change-email-form" data-requires-write="true" novalidate style="margin-bottom:20px;">
-              <div class="form-group">
-                <label class="form-label" for="ce-email">New Email Address <span class="req">*</span></label>
-                <input id="ce-email" name="new_email" type="email" class="form-control" placeholder="new.email@example.com" required>
-                <div class="field-error" data-error-for="new_email"></div>
+          <div class="subscription-profile-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+              <div>
+                <strong id="profile-sub-plan-title" style="font-size:1.15rem;color:var(--dm-green-950);">Free Plan</strong>
+                <p id="profile-sub-expiry" style="margin:2px 0 0;font-size:0.86rem;color:var(--dm-slate-600);">Manual slip entry is 100% FREE forever.</p>
               </div>
-              <button type="submit" class="btn btn-secondary" data-requires-write="true">Send Verification OTP to New Email</button>
-            </form>
+              <a href="subscription.html" class="btn btn-primary btn-sm">
+                Upgrade to Premium &rarr;
+              </a>
+            </div>
+            <ul style="margin:0;padding-left:18px;font-size:0.84rem;color:var(--dm-slate-600);line-height:1.6;">
+              <li>Manual daily milk recording &amp; tracking: <strong style="color:var(--dm-green-700);">Unlimited Free</strong></li>
+              <li>AI OCR Camera &amp; Milk Slip Scanning: <strong id="profile-sub-ocr-status">Requires Premium</strong></li>
+              <li>Expense tracking &amp; net profit analytics: <strong style="color:var(--dm-green-700);">Included</strong></li>
+            </ul>
+          </div>
+        </section>
 
-            <form id="verify-new-email-form" class="hidden" data-requires-write="true" novalidate>
-              <div class="form-group">
-                <label class="form-label" for="ce-otp">Enter 6-Digit OTP Sent to New Email <span class="req">*</span></label>
-                <input id="ce-otp" name="otp" type="text" inputmode="numeric" maxlength="6" class="form-control otp-input" placeholder="000000" required>
-                <div class="field-error" data-error-for="otp"></div>
+        <!-- Section 5: Account Security & Email Verification -->
+        <section class="card profile-group-card" style="margin-top:20px;">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title" style="display:flex;align-items:center;gap:8px;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--dm-green-600)" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                Account Security &amp; Email
+              </h3>
+              <p class="card-subtitle">Keep your recovery email verified for password resets and security notifications.</p>
+            </div>
+          </div>
+
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;padding:12px;background:var(--dm-slate-50);border-radius:8px;">
+            <div style="flex:1;">
+              <small style="color:var(--dm-slate-500);display:block;font-size:0.75rem;text-transform:uppercase;letter-spacing:0.04em;">Active Email</small>
+              <strong id="profile-email-display" style="font-size:0.95rem;word-break:break-all;">-</strong>
+            </div>
+            <span id="profile-email-badge" class="badge badge-slate">-</span>
+          </div>
+
+          <div id="email-change-alert" class="alert hidden" role="alert"></div>
+          <div id="profile-pending-email-note" class="alert alert-info hidden"></div>
+
+          <form id="change-email-form" data-requires-write="true" novalidate style="margin-bottom:16px;">
+            <div class="form-group">
+              <label class="form-label" for="ce-email">Change Email Address <span class="req">*</span></label>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <input id="ce-email" name="new_email" type="email" class="form-control" placeholder="new.email@example.com" required style="flex:1;min-width:220px;">
+                <button type="submit" class="btn btn-secondary" data-requires-write="true" style="white-space:nowrap;min-height:44px;">
+                  Send OTP
+                </button>
               </div>
-              <button type="submit" class="btn btn-primary" data-requires-write="true">Verify &amp; Update Email</button>
-            </form>
-          </section>
-        </div>
+              <div class="field-error" data-error-for="new_email"></div>
+            </div>
+          </form>
+
+          <form id="verify-new-email-form" class="hidden" data-requires-write="true" novalidate>
+            <div class="form-group">
+              <label class="form-label" for="ce-otp">Enter 6-Digit OTP Sent to New Email <span class="req">*</span></label>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <input id="ce-otp" name="otp" type="text" inputmode="numeric" maxlength="6" class="form-control otp-input" placeholder="000000" required style="max-width:180px;">
+                <button type="submit" class="btn btn-primary" data-requires-write="true" style="min-height:44px;">
+                  Verify &amp; Update
+                </button>
+              </div>
+              <div class="field-error" data-error-for="otp"></div>
+            </div>
+          </form>
+        </section>
+
+        <!-- Section 6: Permanent Red Logout Section (Prominent on Mobile) -->
+        <section class="card profile-logout-card" style="margin-top:24px;border:1.5px solid var(--dm-red-200, #fecaca);background:linear-gradient(180deg, #fff 0%, #fff5f5 100%);">
+          <div style="text-align:center;padding:12px 8px;">
+            <h3 style="margin:0 0 6px;font-size:1.15rem;color:var(--dm-red-700, #b91c1c);display:flex;align-items:center;justify-content:center;gap:8px;">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+              Sign Out of Account
+            </h3>
+            <p style="margin:0 0 16px;font-size:0.88rem;color:var(--dm-slate-600);max-width:380px;margin-left:auto;margin-right:auto;">
+              Log out of your Farmer Portal session on this device. You will need your mobile number and password to sign back in.
+            </p>
+            <button type="button" id="btn-profile-logout" class="btn btn-danger btn-block btn-lg btn-logout-prominent">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="margin-right:8px;vertical-align:-3px;"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+              Log Out of DairyMitra
+            </button>
+          </div>
+        </section>
+
       </main>
+    </div>
+  </div>
+
+  <!-- Logout Confirmation Modal Dialog -->
+  <div id="modal-profile-logout" class="dm-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-logout-title">
+    <div class="dm-modal-dialog dm-modal-dialog-sm" style="max-width:400px;text-align:center;padding:26px 20px;">
+      <div style="width:52px;height:52px;border-radius:50%;background:#fee2e2;color:#dc2626;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      </div>
+      <h3 id="modal-logout-title" style="margin:0 0 8px;font-size:1.25rem;color:var(--dm-slate-900);">Log Out of DairyMitra?</h3>
+      <p style="margin:0 0 20px;font-size:0.92rem;color:var(--dm-slate-600);line-height:1.5;">
+        Are you sure you want to end your active farmer session? All your dairy data remains safely saved in the database.
+      </p>
+      <div class="inline-actions" style="justify-content:center;gap:12px;">
+        <button type="button" id="btn-cancel-logout" class="btn btn-outline" style="flex:1;min-height:44px;">
+          Cancel
+        </button>
+        <button type="button" id="btn-confirm-logout" class="btn btn-danger" style="flex:1;min-height:44px;">
+          Yes, Log Out
+        </button>
+      </div>
     </div>
   </div>
 

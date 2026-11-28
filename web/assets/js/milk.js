@@ -98,6 +98,26 @@
       modePanels.forEach((panel) => {
         panel.classList.toggle('hidden', panel.getAttribute('data-milk-panel') !== key);
       });
+
+      if (key === 'ocr') {
+        const ocrSection = document.getElementById('milk-panel-ocr');
+        if (ocrSection && window.location.hash !== '#ocr') {
+          history.replaceState(null, '', '#ocr');
+        }
+        if (isPremium && typeof startCamera === 'function') {
+          const tabCam = document.getElementById('scan-tab-camera');
+          if (tabCam && tabCam.classList.contains('active')) {
+            startCamera();
+          }
+        }
+      } else {
+        if (window.location.hash === '#ocr') {
+          history.replaceState(null, '', window.location.pathname);
+        }
+        if (typeof stopCamera === 'function') {
+          stopCamera();
+        }
+      }
     }
 
     modeTabs.forEach((btn) => {
@@ -201,6 +221,231 @@
       }
     }
 
+    // =========================================================================
+    // Phase 10 & Android CameraX: Dual Camera Viewfinder + Native Android Bridge
+    // =========================================================================
+    let activeCameraStream = null;
+    let capturedSlipBlob = null;
+    const cameraVideo = document.getElementById('ocr-camera-video');
+    const cameraSection = document.getElementById('ocr-camera-section');
+    const fileSection = document.getElementById('ocr-file-section');
+    const cameraResult = document.getElementById('ocr-camera-result');
+    const cameraPreviewImg = document.getElementById('ocr-camera-preview-img');
+    const captureBtn = document.getElementById('ocr-capture-btn');
+    const retakeBtn = document.getElementById('ocr-camera-retake-btn');
+    const cameraScanBtn = document.getElementById('ocr-camera-scan-btn');
+    const tabCamera = document.getElementById('scan-tab-camera');
+    const tabFile = document.getElementById('scan-tab-file');
+
+    const nativeCameraBox = document.getElementById('ocr-native-camera-box');
+    const nativeGalleryBox = document.getElementById('ocr-native-gallery-box');
+    const btnOpenNativeCam = document.getElementById('btn-open-native-camera');
+    const btnOpenNativeGal = document.getElementById('btn-open-native-gallery');
+    const viewfinderWrap = document.querySelector('.camera-viewfinder-wrap');
+
+    const isNativeAndroid = typeof window.DairyMitraNative === 'object' && typeof window.DairyMitraNative.openCamera === 'function';
+
+    // If running inside DairyMitra Android App, configure native camera/gallery controls
+    if (isNativeAndroid) {
+      if (nativeCameraBox) nativeCameraBox.classList.remove('hidden');
+      if (nativeGalleryBox) nativeGalleryBox.classList.remove('hidden');
+      // Hide the HTML5 video element on Android because native CameraX handles capture
+      if (viewfinderWrap) viewfinderWrap.classList.add('hidden');
+
+      if (btnOpenNativeCam) {
+        btnOpenNativeCam.addEventListener('click', () => {
+          if (!isPremium) {
+            DM_UI.showAlert('ocr-alert', 'Upgrade to Premium to use automatic milk slip scanning.', 'warning');
+            return;
+          }
+          window.DairyMitraNative.openCamera();
+        });
+      }
+
+      if (btnOpenNativeGal) {
+        btnOpenNativeGal.addEventListener('click', () => {
+          if (!isPremium) {
+            DM_UI.showAlert('ocr-alert', 'Upgrade to Premium to use automatic milk slip scanning.', 'warning');
+            return;
+          }
+          window.DairyMitraNative.openGallery();
+        });
+      }
+    }
+
+    // Helper: Converts Base64 data URL from Kotlin into standard JavaScript File/Blob
+    function base64ToFile(base64Data, mimeType = 'image/jpeg', filename = 'captured_slip.jpg') {
+      try {
+        const parts = base64Data.split(',');
+        const base64Str = parts.length > 1 ? parts[1] : parts[0];
+        const binaryStr = atob(base64Str);
+        const len = binaryStr.length;
+        const bytes = new Uint8Array(len);
+        for (let i = 0; i < len; i++) {
+          bytes[i] = binaryStr.charCodeAt(i);
+        }
+        return new File([bytes], filename, { type: mimeType });
+      } catch (err) {
+        console.error('Error decoding base64 image from native bridge:', err);
+        return null;
+      }
+    }
+
+    // Function to handle slip image received from Native CameraX or Photo Picker
+    function handleNativeSlipImage(base64Data, mimeType, filename) {
+      if (!base64Data) return;
+      const file = base64ToFile(base64Data, mimeType || 'image/jpeg', filename || 'slip.jpg');
+      if (!file) return;
+
+      capturedSlipBlob = file;
+
+      // Populate preview image in Camera Section
+      if (cameraPreviewImg) {
+        cameraPreviewImg.src = base64Data;
+      }
+      if (cameraResult) cameraResult.classList.remove('hidden');
+      if (viewfinderWrap) viewfinderWrap.classList.add('hidden');
+      if (nativeCameraBox) nativeCameraBox.classList.add('hidden');
+
+      // Also populate File section preview
+      if (ocrPreviewImg) {
+        ocrPreviewImg.src = base64Data;
+        ocrPreviewImg.classList.remove('hidden');
+      }
+
+      // Switch to camera section to show review preview
+      if (cameraSection) cameraSection.classList.remove('hidden');
+      if (fileSection) fileSection.classList.add('hidden');
+      if (tabCamera) tabCamera.classList.add('active');
+      if (tabFile) tabFile.classList.remove('active');
+
+      DM_UI.showAlert('ocr-alert', '');
+      DM_UI.showToast('Milk slip captured! Review photo and click "Scan This Photo with OCR".', 'success');
+
+      if (cameraResult) {
+        cameraResult.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+
+    // Register Native Bridge Callbacks for Android Kotlin
+    window.DairyMitraNativeBridge = {
+      onImageCaptured: function (base64Data, mimeType, filename) {
+        handleNativeSlipImage(base64Data, mimeType, filename);
+      }
+    };
+    window.onNativeSlipCaptured = function (base64Data, mimeType, filename) {
+      handleNativeSlipImage(base64Data, mimeType, filename);
+    };
+
+    async function startCamera() {
+      // In native Android app, use CameraX instead of HTML5 video stream
+      if (isNativeAndroid) {
+        window.DairyMitraNative.openCamera();
+        return;
+      }
+
+      // Desktop / Browser fallback
+      if (!cameraVideo) return;
+
+      const isInsecure = location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1';
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        if (isInsecure) {
+          DM_UI.showAlert('ocr-alert', 'Mobile browsers (Chrome/Vivo) block live camera on insecure HTTP LAN links (' + location.hostname + '). Please open the DairyMitra Android App or switch to "Upload File / Gallery" below.', 'warning');
+          if (tabFile) tabFile.click();
+        } else {
+          DM_UI.showAlert('ocr-alert', 'Camera is not supported on this browser. Please use the "Upload File / Gallery" tab.', 'warning');
+        }
+        return;
+      }
+
+      try {
+        if (activeCameraStream) stopCamera();
+        activeCameraStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
+          audio: false
+        });
+        cameraVideo.srcObject = activeCameraStream;
+        await cameraVideo.play().catch(() => {});
+      } catch (err) {
+        console.warn('Camera stream could not be started:', err);
+        DM_UI.showAlert('ocr-alert', 'Could not open camera (' + (err.name || err.message) + '). Please use the DairyMitra Android App or "Upload File / Gallery".', 'warning');
+        if (tabFile) tabFile.click();
+      }
+    }
+
+    function stopCamera() {
+      if (activeCameraStream) {
+        activeCameraStream.getTracks().forEach(track => track.stop());
+        activeCameraStream = null;
+      }
+      if (cameraVideo) cameraVideo.srcObject = null;
+    }
+
+    if (tabCamera && tabFile) {
+      tabCamera.addEventListener('click', () => {
+        tabCamera.classList.add('active');
+        tabFile.classList.remove('active');
+        if (cameraSection) cameraSection.classList.remove('hidden');
+        if (fileSection) fileSection.classList.add('hidden');
+        if (isPremium) {
+          if (isNativeAndroid) {
+            window.DairyMitraNative.openCamera();
+          } else {
+            startCamera();
+          }
+        }
+      });
+
+      tabFile.addEventListener('click', () => {
+        tabFile.classList.add('active');
+        tabCamera.classList.remove('active');
+        if (fileSection) fileSection.classList.remove('hidden');
+        if (cameraSection) cameraSection.classList.add('hidden');
+        stopCamera();
+      });
+    }
+
+    if (captureBtn && cameraVideo) {
+      captureBtn.addEventListener('click', () => {
+        const width = cameraVideo.videoWidth || 640;
+        const height = cameraVideo.videoHeight || 480;
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(cameraVideo, 0, 0, width, height);
+
+        canvas.toBlob((blob) => {
+          if (!blob) return;
+          capturedSlipBlob = blob;
+          const url = URL.createObjectURL(blob);
+          if (cameraPreviewImg) {
+            cameraPreviewImg.src = url;
+          }
+          if (cameraResult) cameraResult.classList.remove('hidden');
+          if (viewfinderWrap) viewfinderWrap.classList.add('hidden');
+          stopCamera();
+        }, 'image/jpeg', 0.92);
+      });
+    }
+
+    if (retakeBtn) {
+      retakeBtn.addEventListener('click', () => {
+        capturedSlipBlob = null;
+        if (cameraResult) cameraResult.classList.add('hidden');
+
+        if (isNativeAndroid) {
+          if (nativeCameraBox) nativeCameraBox.classList.remove('hidden');
+          if (isPremium) {
+            window.DairyMitraNative.openCamera();
+          }
+        } else {
+          if (viewfinderWrap) viewfinderWrap.classList.remove('hidden');
+          if (isPremium) startCamera();
+        }
+      });
+    }
+
     if (ocrFileInput && ocrPreviewImg) {
       ocrFileInput.addEventListener('change', () => {
         const file = ocrFileInput.files && ocrFileInput.files[0];
@@ -231,64 +476,131 @@
       ocrReviewForm.rate_per_litre.addEventListener('input', updateOcrReviewPreview);
     }
 
+    async function performOcrScan(fileOrBlob, filename = 'slip.jpg') {
+      DM_UI.showAlert('ocr-alert', '');
+
+      if (isDemo) {
+        DM_APP.showDemoNotice('ocr-alert');
+        return;
+      }
+      if (!isPremium) {
+        DM_UI.showAlert('ocr-alert', 'Upgrade to Premium to use automatic milk slip scanning.', 'warning');
+        DM_UI.showToast('Upgrade to Premium to use automatic milk slip scanning.', 'warning');
+        return;
+      }
+
+      if (!fileOrBlob) {
+        DM_UI.showAlert('ocr-alert', 'Please select or capture a milk slip image first.', 'error');
+        return;
+      }
+
+      const progressBox = document.getElementById('ocr-progress-box');
+      const progressTitle = document.getElementById('ocr-progress-title');
+      const progressMsg = document.getElementById('ocr-progress-msg');
+      const progressBar = document.getElementById('ocr-progress-bar');
+      const step1 = document.getElementById('ocr-step-1');
+      const step2 = document.getElementById('ocr-step-2');
+      const step3 = document.getElementById('ocr-step-3');
+
+      if (progressBox) progressBox.classList.remove('hidden');
+      if (progressBar) progressBar.style.width = '30%';
+      if (step1) step1.className = 'ocr-step-pill active';
+      if (step2) step2.className = 'ocr-step-pill';
+      if (step3) step3.className = 'ocr-step-pill';
+
+      const timer1 = setTimeout(() => {
+        if (progressBar) progressBar.style.width = '65%';
+        if (progressTitle) progressTitle.textContent = 'Reading Slip with OCR Engine...';
+        if (progressMsg) progressMsg.textContent = 'Scanning lines, text, dairy society headers, and numbers...';
+        if (step2) step2.className = 'ocr-step-pill active';
+      }, 700);
+
+      const timer2 = setTimeout(() => {
+        if (progressBar) progressBar.style.width = '90%';
+        if (progressTitle) progressTitle.textContent = 'Extracting Milk Slip Values...';
+        if (progressMsg) progressMsg.textContent = 'Parsing date, session, litres, fat, SNF, and rate...';
+        if (step3) step3.className = 'ocr-step-pill active';
+      }, 1600);
+
+      const fd = new FormData();
+      fd.append('slip_image', fileOrBlob, filename);
+
+      const res = await DM_API.post('/slips/ocr', fd);
+
+      clearTimeout(timer1);
+      clearTimeout(timer2);
+      if (progressBox) progressBox.classList.add('hidden');
+
+      if (!res.ok) {
+        const alertType = res.status === 403 || res.status === 503 ? 'warning' : 'error';
+        DM_UI.showAlert('ocr-alert', res.message, alertType);
+        DM_UI.showToast(res.message, alertType);
+        if (ocrReviewSection) ocrReviewSection.classList.add('hidden');
+        return;
+      }
+
+      lastOcrImagePath = res.data.image_path || null;
+      lastOcrRawText = res.data.raw_text || '';
+      const ex = res.data.extracted || {};
+      const warnings = res.data.warnings || [];
+
+      if (ocrReviewForm) {
+        DM_UI.clearFieldErrors(ocrReviewForm);
+        ocrReviewForm.slip_date.value = ex.slip_date || ex.date || DM_FMT.todayISO();
+        ocrReviewForm.session.value = ex.session || 'morning';
+        ocrReviewForm.quantity_litres.value = ex.quantity_litres !== undefined && ex.quantity_litres !== null ? ex.quantity_litres : '';
+        ocrReviewForm.fat_percentage.value = ex.fat_percentage !== undefined && ex.fat_percentage !== null ? ex.fat_percentage : '';
+        ocrReviewForm.snf_percentage.value = ex.snf_percentage !== undefined && ex.snf_percentage !== null ? ex.snf_percentage : '';
+        ocrReviewForm.rate_per_litre.value = ex.rate_per_litre !== undefined && ex.rate_per_litre !== null ? ex.rate_per_litre : '';
+        if (ocrReviewForm.farmer_info) {
+          const fInfo = [ex.farmer_id ? `ID: ${ex.farmer_id}` : '', ex.farmer_name || ''].filter(Boolean).join(' - ');
+          ocrReviewForm.farmer_info.value = fInfo;
+        }
+        if (ocrReviewForm.notes) {
+          ocrReviewForm.notes.value = 'Verified from OCR milk slip scan';
+        }
+        updateOcrReviewPreview();
+      }
+      const rawEl = document.getElementById('ocr-raw-text');
+      if (rawEl) rawEl.textContent = lastOcrRawText;
+
+      const warnEl = document.getElementById('ocr-review-warnings');
+      if (warnEl) {
+        if (warnings.length > 0) {
+          warnEl.innerHTML = '<strong>Attention:</strong> Some fields could not be fully identified and need manual verification:<ul style="margin:4px 0 0 16px;">' +
+            warnings.map(w => `<li>${DM_FMT.escapeHtml(w)}</li>`).join('') + '</ul>';
+          warnEl.classList.remove('hidden');
+        } else {
+          warnEl.classList.add('hidden');
+        }
+      }
+
+      if (ocrReviewSection) {
+        ocrReviewSection.classList.remove('hidden');
+        ocrReviewSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+      DM_UI.showAlert('ocr-alert', 'Slip text extracted. Please review and correct the values below before confirming.', 'info');
+    }
+
+    if (cameraScanBtn) {
+      cameraScanBtn.addEventListener('click', () => {
+        if (!capturedSlipBlob) {
+          DM_UI.showAlert('ocr-alert', 'Please capture a photo first.', 'error');
+          return;
+        }
+        performOcrScan(capturedSlipBlob, 'camera_slip.jpg');
+      });
+    }
+
     if (ocrScanForm) {
-      ocrScanForm.addEventListener('submit', async (e) => {
+      ocrScanForm.addEventListener('submit', (e) => {
         e.preventDefault();
-        DM_UI.showAlert('ocr-alert', '');
-
-        if (isDemo) {
-          DM_APP.showDemoNotice('ocr-alert');
-          return;
-        }
-        if (!isPremium) {
-          DM_UI.showAlert('ocr-alert', 'Upgrade to Premium to use automatic milk slip scanning.', 'warning');
-          DM_UI.showToast('Upgrade to Premium to use automatic milk slip scanning.', 'warning');
-          return;
-        }
-
-        const file = ocrFileInput && ocrFileInput.files ? ocrFileInput.files[0] : null;
+        const file = (ocrFileInput && ocrFileInput.files && ocrFileInput.files[0]) || capturedSlipBlob;
         if (!file) {
           DM_UI.showAlert('ocr-alert', 'Please select a JPG, PNG, or WEBP milk slip image first.', 'error');
           return;
         }
-
-        const fd = new FormData();
-        fd.append('slip_image', file);
-
-        ocrScanBtn.disabled = true;
-        ocrScanBtn.textContent = 'Scanning slip...';
-
-        const res = await DM_API.post('/slips/ocr', fd);
-
-        ocrScanBtn.disabled = false;
-        ocrScanBtn.textContent = 'Scan Slip with OCR';
-
-        if (!res.ok) {
-          const alertType = res.status === 403 || res.status === 503 ? 'warning' : 'error';
-          DM_UI.showAlert('ocr-alert', res.message, alertType);
-          DM_UI.showToast(res.message, alertType);
-          if (ocrReviewSection) ocrReviewSection.classList.add('hidden');
-          return;
-        }
-
-        lastOcrImagePath = res.data.image_path || null;
-        lastOcrRawText = res.data.raw_text || '';
-        const ex = res.data.extracted || {};
-
-        if (ocrReviewForm) {
-          DM_UI.clearFieldErrors(ocrReviewForm);
-          ocrReviewForm.slip_date.value = ex.date || DM_FMT.todayISO();
-          ocrReviewForm.session.value = ex.session || 'morning';
-          ocrReviewForm.quantity_litres.value = ex.quantity_litres !== undefined && ex.quantity_litres !== null ? ex.quantity_litres : '';
-          ocrReviewForm.fat_percentage.value = ex.fat_percentage !== undefined && ex.fat_percentage !== null ? ex.fat_percentage : '';
-          ocrReviewForm.snf_percentage.value = ex.snf_percentage !== undefined && ex.snf_percentage !== null ? ex.snf_percentage : '';
-          ocrReviewForm.rate_per_litre.value = ex.rate_per_litre !== undefined && ex.rate_per_litre !== null ? ex.rate_per_litre : '';
-          updateOcrReviewPreview();
-        }
-        const rawEl = document.getElementById('ocr-raw-text');
-        if (rawEl) rawEl.textContent = lastOcrRawText;
-        if (ocrReviewSection) ocrReviewSection.classList.remove('hidden');
-        DM_UI.showAlert('ocr-alert', 'Please review and correct extracted values before saving.', 'info');
+        performOcrScan(file, file.name || 'gallery_slip.jpg');
       });
     }
 
@@ -316,6 +628,10 @@
           saveBtn.textContent = 'Saving...';
         }
 
+        const baseNotes = (ocrReviewForm.notes && ocrReviewForm.notes.value.trim()) || 'Verified from OCR milk slip scan';
+        const farmerInfo = (ocrReviewForm.farmer_info && ocrReviewForm.farmer_info.value.trim()) || '';
+        const finalNotes = farmerInfo ? `${baseNotes} [Farmer: ${farmerInfo}]` : baseNotes;
+
         const res = await DM_API.post('/slips/manual', {
           entry_type: 'ocr',
           slip_date: ocrReviewForm.slip_date.value,
@@ -324,9 +640,10 @@
           fat_percentage: ocrReviewForm.fat_percentage.value !== '' ? ocrReviewForm.fat_percentage.value : null,
           snf_percentage: ocrReviewForm.snf_percentage.value !== '' ? ocrReviewForm.snf_percentage.value : null,
           rate_per_litre: ocrReviewForm.rate_per_litre.value,
-          notes: 'Verified from OCR milk slip scan',
+          notes: finalNotes,
           image_path: lastOcrImagePath,
           ocr_raw_text: lastOcrRawText,
+          ocr_extracted_json: JSON.stringify(ex),
         });
 
         if (saveBtn) {
@@ -355,7 +672,9 @@
     // =========================================================================
     async function loadRecords() {
       const tbody = document.getElementById('milk-tbody');
+      const cardsContainer = document.getElementById('milk-cards-container');
       if (tbody) tbody.innerHTML = '<tr><td colspan="9" class="loading-state">Loading milk records...</td></tr>';
+      if (cardsContainer) cardsContainer.innerHTML = '<div class="loading-state"><div class="spinner"></div><p>Loading milk records...</p></div>';
 
       const params = new URLSearchParams();
       if (filterForm) {
@@ -382,12 +701,14 @@
       if (!listRes.ok) {
         DM_UI.showAlert('milk-alert', listRes.message, 'error');
         if (tbody) tbody.innerHTML = '<tr><td colspan="9" class="empty-state">Unable to load milk records.</td></tr>';
+        if (cardsContainer) cardsContainer.innerHTML = '<div class="empty-state"><p>Unable to load milk records.</p></div>';
         return;
       }
 
       loadedRecords = listRes.data.records || [];
       if (!loadedRecords.length) {
         if (tbody) tbody.innerHTML = '<tr><td colspan="9" class="empty-state">No milk records found for this filter.</td></tr>';
+        if (cardsContainer) cardsContainer.innerHTML = '<div class="empty-state" style="padding:24px;text-align:center;background:var(--dm-white);border-radius:12px;border:1px solid var(--dm-slate-200);"><p style="margin:0;color:var(--dm-slate-500);">No milk records found for this filter.</p></div>';
         return;
       }
 
@@ -414,8 +735,48 @@
         `
           )
           .join('');
+      }
 
-        tbody.querySelectorAll('[data-edit-id]').forEach((btn) => {
+      if (cardsContainer) {
+        cardsContainer.innerHTML = loadedRecords.map((r) => `
+          <div class="mobile-record-card">
+            <div class="mobile-card-header">
+              <span class="mobile-card-date">${DM_FMT.formatIndianDate(r.record_date)}</span>
+              <div>
+                <span class="badge ${r.session === 'morning' ? 'badge-green' : 'badge-blue'}" style="margin-right:4px;">${DM_FMT.escapeHtml(r.session.toUpperCase())}</span>
+                ${formatSourceBadge(r.source)}
+              </div>
+            </div>
+            <div class="mobile-card-grid">
+              <div class="mobile-card-stat">
+                <span class="mobile-card-stat-label">Quantity</span>
+                <span class="mobile-card-stat-val val-qty">${DM_FMT.formatLitres(r.quantity_litres)}</span>
+              </div>
+              <div class="mobile-card-stat">
+                <span class="mobile-card-stat-label">Total Amount</span>
+                <span class="mobile-card-stat-val val-amt">${DM_FMT.formatINR(r.total_amount)}</span>
+              </div>
+              <div class="mobile-card-stat">
+                <span class="mobile-card-stat-label">Rate / L</span>
+                <span class="mobile-card-stat-val">${DM_FMT.formatINR(r.rate_per_litre)}</span>
+              </div>
+              <div class="mobile-card-stat">
+                <span class="mobile-card-stat-label">Fat / SNF</span>
+                <span class="mobile-card-stat-val">${r.fat_percentage !== null ? Number(r.fat_percentage).toFixed(1) + '%' : '-'} / ${r.snf_percentage !== null ? Number(r.snf_percentage).toFixed(1) + '%' : '-'}</span>
+              </div>
+            </div>
+            ${r.notes ? `<div style="font-size:0.8rem;color:var(--dm-slate-500);margin-bottom:8px;">${DM_FMT.escapeHtml(r.notes)}</div>` : ''}
+            <div class="mobile-card-actions">
+              <button type="button" class="btn btn-outline btn-sm" data-edit-id="${Number(r.id)}">Edit</button>
+              <button type="button" class="btn btn-danger btn-sm" data-delete-id="${Number(r.id)}">Delete</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      const attachActionHandlers = (root) => {
+        if (!root) return;
+        root.querySelectorAll('[data-edit-id]').forEach((btn) => {
           btn.addEventListener('click', () => {
             if (isDemo) {
               DM_APP.showDemoNotice('milk-alert');
@@ -444,7 +805,7 @@
           });
         });
 
-        tbody.querySelectorAll('[data-delete-id]').forEach((btn) => {
+        root.querySelectorAll('[data-delete-id]').forEach((btn) => {
           btn.addEventListener('click', async () => {
             if (isDemo) {
               DM_APP.showDemoNotice('milk-alert');
@@ -463,7 +824,10 @@
             await loadRecords();
           });
         });
-      }
+      };
+
+      attachActionHandlers(tbody);
+      attachActionHandlers(cardsContainer);
     }
 
     // Submit handler for Manual Milk Slip Entry (Option 1)

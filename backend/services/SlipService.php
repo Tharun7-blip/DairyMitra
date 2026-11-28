@@ -92,6 +92,7 @@ class SlipService
                 'notes' => $notes,
                 'image_path' => isset($input['image_path']) ? sanitize_string($input['image_path'], 255) : null,
                 'ocr_raw_text' => isset($input['ocr_raw_text']) ? (string) $input['ocr_raw_text'] : null,
+                'ocr_extracted_json' => isset($input['ocr_extracted_json']) ? (string) $input['ocr_extracted_json'] : null,
                 'verification_status' => 'verified',
                 'client_uuid' => $clientUuid,
             ]);

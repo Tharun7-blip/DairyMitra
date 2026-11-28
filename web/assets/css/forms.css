@@ -84,7 +84,7 @@
   padding: 10px 13px;
   min-height: 44px;
   font-family: inherit;
-  font-size: 0.96rem;
+  font-size: 16px; /* 16px enforces no auto-zoom on mobile WebViews */
   color: var(--dm-slate-900);
   background: var(--dm-white);
   border: 1px solid var(--dm-slate-300);

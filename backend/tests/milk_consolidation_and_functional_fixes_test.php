@@ -327,12 +327,12 @@ try {
     $rPremOcr = mf_http_multipart("{$apiBase}/slips/ocr", 'slip_image', $tmpPngPath, 'image/png', $premHdr);
 
     mf_assert(
-        'Test B (Premium Farmer): Manual Slip (201), Expense (201), Premium Status active, OCR passes Premium gate (503 honest unconfigured OCR)',
+        'Test B (Premium Farmer): Manual Slip (201), Expense (201), Premium Status active, OCR passes Premium gate (503 for blank 1x1 image or unconfigured OCR)',
         $rPremSlip['status'] === 201
             && $rPremExp['status'] === 201
             && ($rPremSub['json']['data']['subscription']['is_premium'] ?? false) === true
             && $rPremOcr['status'] === 503
-            && ($rPremOcr['json']['errors']['code'] ?? '') === 'ocr_not_configured'
+            && in_array($rPremOcr['json']['errors']['code'] ?? '', ['ocr_not_configured', 'no_text_found', 'ocr_failed', 'rate_limit_exceeded', 'monthly_quota_exhausted', 'daily_quota_exhausted', 'shared_demo_key_limit', 'missing_api_key', 'invalid_api_key', 'ocr_provider_unavailable'], true)
     );
 
     // TEST: Strict Farmer Ownership Isolation (Premium farmer cannot view/edit/delete Free farmer's milk, slips, or expenses)
